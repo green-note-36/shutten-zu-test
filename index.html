@@ -107,7 +107,7 @@ dialog img{width:100%;border:1px solid var(--line);display:block;margin-bottom:1
     <div class="tabs" id="tabs" role="tablist"></div><div class="goods" id="goods"></div>
     <div class="edit" id="edit" hidden></div>
     <div class="go" id="go"><button class="btn" id="undo">1つ取り消す</button><button class="btn main" id="make">図面にする</button></div>
-    <div class="lit" id="lit" hidden><h2 tabindex="-1">コピーしました</h2><p>申込フォームの「出店図」の欄に貼ってください。</p><div class="row"><button class="btn main grow" id="again">もう一度コピー</button><button class="btn" id="paper">図面に戻る</button></div></div>
+    <div class="lit" id="lit" hidden><h2 tabindex="-1">お店が、建ちました。</h2><p><b>図のリンクは、コピーしてあります。</b>申込フォームの「出店図」の欄に貼り付けてください。</p><div class="row"><button class="btn main grow" id="again">もう一度コピー</button><button class="btn" id="paper">図面に戻る</button></div></div>
   </section>
 </div>
 <div class="done" id="done" hidden></div>
@@ -595,7 +595,9 @@ const STALL = (() => {
 
   /* ---- 昼と夜の色。t: 0=昼 → 1=夜。背景・線・選択の色だけを替える ---- */
   const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), DAY = { bg: hex('#eff2f4'), ink: hex('#30404a'), pick: hex('#007fa8') }, NIGHT = { bg: hex('#243541'), ink: hex('#101a21'), pick: hex('#59c3e6') };
-  const look = t => { const o = { night: t }; for (const k in DAY) o[k] = DAY[k].map((v, i) => v + (NIGHT[k][i] - v) * t); return o; };
+  const SKY = hex('#cde8f6'), look = (t, sky = 0) => { const o = { night: t }; for (const k in DAY) o[k] = DAY[k].map((v, i) => v + (NIGHT[k][i] - v) * t); if (sky) o.bg = o.bg.map((v, i) => v + (SKY[i] - v) * sky); return o; };
+  /* でき上がった店が立つ、丸い芝生。k=広がり 0..1 */
+  const lawn = (S, k = 1) => { const [W, D] = S.plot, r = Math.hypot(W, D) * .62; return { m: memo('~lawn', () => { const m = new Mesh(); m.lathe(0, 0, -5, [[1000, 0], [1000, 4], [0, 4]], '#c3dfae', 'matte', 'z', 72); return m; }), x: xf(W / 2, D / 2, 0, 0, Math.max(.01, k) * r / 1000), lit: 0 }; };
 
   /* 1つの店を、置き場所(ox,oy)に組み立てる。o: roof 0..1 / night / lamp / sel / ty(文字の段) / view 'in'|'out' / at(品ごとの今の位置) */
   function shop(S, o = {}) {
@@ -653,14 +655,14 @@ const STALL = (() => {
     rows.forEach((r, i) => { const [x, y] = T.spot(i), s = st[i], S = r.S, e = { flat: 1, lit: 0 }; if (!S) P.push({ m: dash(...T.plot), x: xf(x, y), ...e }); else P.push(...shop({ ...S, name: r.name }, { x, y, th: TH, lit: s.lit, ty: i / 64, view: 'out' }).map(p => s.sel ? { ...p, hi: 1 } : p)); if (s.cone) P.push({ m: balloon(), x: xf(x + (S ? S.plot[0] : T.plot[0]) / 2, y + (S ? S.plot[1] : T.plot[1]) / 2, S ? (S.shape === 'car' ? 250 : 285) : 0), lit: 1 }); if (s.sel) P.push({ m: ringMark(...T.plot), x: xf(x, y, .6), flat: 1, lit: 1 }); });
     return { parts: P, look: look(1), clear: 1, cam: T.cam, thin: Math.min(1, Math.max(.5, 1.5 / T.s)) };
   }
-  return { aim, photo, town, townWorld, item, shop, look, base, flag, signs, sign1, thumb, EAVE, FL, TOP };
+  return { lawn, aim, photo, town, townWorld, item, shop, look, base, flag, signs, sign1, thumb, EAVE, FL, TOP };
 })();
 
 const $ = s => document.querySelector(s), esc = Z.esc, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const hash = new URLSearchParams(location.hash.slice(1)), COND = Z.decCond(hash.get('c')) || { ...Z.COND, need: [], free: 1 }, /* free=主催者の指定がない。区画も自分で選ぶ */ KEY = 'shutten-draft:' + (hash.get('c') || '');
 let S, sel = -1, cat = 't', side = 'in', past = [], next = [], toast = null, touched = false, busy = false, spun = false;
-/* 目の高さと向き、時刻(night)、屋根(roof)、灯り(lit)。どれも続けて変えられる */
-const HOME = { get th() { return S && S.shape === 'car' && side === 'in' ? S.left ? 24 : -24 : 30; }, ph: 40, night: 0, roof: 0, lit: 0 }, view = { ...HOME };
+/* 目の高さと向き、屋根(roof)、空と芝生(sky)、でき上がりの場面か(lit)。どれも続けて変えられる */
+const HOME = { get th() { return S && S.shape === 'car' && side === 'in' ? S.left ? 24 : -24 : 30; }, ph: 40, night: 0, sky: 0, roof: 0, lit: 0 }, view = { ...HOME };
 const keep = { get() { try { return localStorage.getItem(KEY); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, v); } catch { } } };
 function start() { const S = Z.fresh(COND); S.items.push(Z.place(S, 'desk')); return S; }
 const shared = hash.get('s'); S = (shared && Z.decode(shared)) || Z.decode(keep.get() || '') || start(); touched = S.items.length > 1; S.placed = 1;
@@ -693,9 +695,9 @@ function frame() {
 function world() {
   const [W, D] = S.plot, k = `${S.name}|${S.color}|${S.plot}|${S.tent}|${S.car}|${S.shape}`; if (k !== signKey) { signKey = k; R.setText(STALL.sign1(S)); }
   cam = frame(); const P = STALL.shop(S, { th: view.th, roof: view.roof, lit: view.lit, view: inCar() ? 'in' : 'out', sel, at: pos });
-  if (!inCar() && view.lit <= 0) P.push(...STALL.base(S));
+  if (!inCar() && view.lit <= 0) P.push(...STALL.base(S)); if (view.sky > 0) P.push(STALL.lawn(S, view.sky));
   const f = flagAt(); if (f) P.push({ m: STALL.flag(), x: LIGHT.xf(f[0], f[1], 0, -view.th * .75), lit: view.lit });
-  return { parts: P, look: STALL.look(view.night), cam, clear: 1 };
+  return { parts: P, look: STALL.look(view.night, view.sky), cam, clear: 1 };
 }
 /* のぼり旗は図面に入らない飾り。店の名前を決める入口になる */
 const flagAt = () => inCar() || view.ph > 60 ? null : S.shape === 'car' ? [18, S.plot[1] - 8, 0] : [-30, S.plot[1] - 34, 0];
@@ -844,12 +846,13 @@ async function png() { const im = new Image(), u = URL.createObjectURL(new Blob(
 
 if (shared && !Z.decode(shared)) $('#say').textContent = 'リンクが途中で切れています';
 paint(); if (shared && !Z.decode(shared)) $('#say').textContent = 'リンクが途中で切れているため、前の図を開けませんでした';
-/* 図ができたら、屋根がかかり、日が暮れて、店に灯りがともる */
-async function lights() { $('#done').hidden = true; $('#app').inert = false; busy = true; sel = -1; side = 'out'; Object.assign(view, { th: -14, ph: 34, night: 0, roof: 0, lit: .001 }); tell(); paint(); $('#lit h2').focus({ preventScroll: true }); await tween(700, k => { view.roof = 1 - (1 - k) ** 3; }); await tween(1500, k => { k = ease(k); view.night = k; view.th = -14 + 40 * k; view.ph = 34 - 16 * k; }); for (const v of [.7, .1, 1]) { view.lit = v; await tween(still ? 1 : 90, () => { }); } view.lit = 1; busy = false; draw(); }
+/* 図ができたら、昼の空の下で、屋根が降りて、小さく弾む。暗くはしない */
+const drop = k => k < .55 ? (k / .55) ** 2 : k < .82 ? 1 - .13 * Math.sin(Math.PI * (k - .55) / .27) : 1 - .035 * Math.sin(Math.PI * (k - .82) / .18);
+async function lights() { $('#done').hidden = true; $('#app').inert = false; busy = true; sel = -1; side = 'out'; Object.assign(view, { th: -14, ph: 34, night: 0, sky: .01, roof: 0, lit: 1 }); $('#lit h2').textContent = `${S.name ? `「${S.name}」が` : 'お店が'}、建ちました。`; tell(); paint(); $('#lit h2').focus({ preventScroll: true }); await tween(1900, k => { view.sky = ease(Math.min(1, k / .4)); view.roof = drop(Math.max(0, Math.min(1, (k - .15) / .6))); const t = ease(k); view.th = -14 + 40 * t; view.ph = 34 - 14 * t; }); Object.assign(view, { sky: 1, roof: 1 }); busy = false; draw(); }
 $('#again').onclick = async () => { try { await navigator.clipboard.writeText(url()); $('#again').textContent = 'もう一度コピーしました'; } catch { } };
 $('#paper').onclick = () => { Object.assign(view, HOME, { th: 0, ph: 90 }); side = 'in'; $('#again').textContent = 'もう一度コピー'; paint(); $('#app').inert = true; $('#done').hidden = false; result(); };
-/* 開いた瞬間だけ、灯りのともった店の屋根が上がり、朝になって中が見える */
-if (R && !still && !shared) { busy = true; Object.assign(view, { th: 22, ph: 20, night: 1, roof: 1, lit: 0 }); const a = view; side = 'out'; paint(); a.lit = 0; tween(500, () => { a.lit2 = 1; }).then(() => tween(1300, k => { k = ease(k); a.night = 1 - k; a.roof = Math.max(0, 1 - k * 1.3); a.th = 22 + (HOME.th - 22) * k; a.ph = 20 + (HOME.ph - 20) * k; })).then(() => { busy = false; Object.assign(view, HOME); side = 'in'; paint(); }); }
+/* 開いた瞬間だけ、でき上がった店の屋根が上がり、中が見える */
+if (R && !still && !shared) { busy = true; Object.assign(view, { th: 22, ph: 20, sky: 1, roof: 1, lit: 0 }); const a = view; side = 'out'; paint(); tween(500, () => { }).then(() => tween(1300, k => { k = ease(k); a.sky = 1 - k; a.roof = Math.max(0, 1 - k * 1.3); a.th = 22 + (HOME.th - 22) * k; a.ph = 20 + (HOME.ph - 20) * k; })).then(() => { busy = false; Object.assign(view, HOME); side = 'in'; paint(); }); }
 </script>
 </body>
 </html>
