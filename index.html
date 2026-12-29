@@ -2,10 +2,10 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex,nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src blob: data:;base-uri 'none';form-action 'none'">
 <meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
 <title>出店図をつくる｜出店図便</title>
 <style>
 :root{--tarp:#007fa8;--ink:#293943;--main:#245365;--edge:#b5c3ca;--sub:#51626a;--line:#d5dee2;--cone:#c43d35;--yel:#ffd95e;--bg:#eff2f4}
@@ -42,7 +42,7 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .goods b{position:absolute;top:2px;right:8px;min-width:22px;height:22px;border-radius:11px;background:#d9e8ee;color:var(--main);font-size:13px;line-height:22px;padding:0 5px}
 .pick b{display:block;margin-bottom:6px}.pick.yet b{background:var(--yel);justify-self:start;display:inline-block;padding:2px 10px;border-radius:4px}
 .lit{padding:20px 16px 22px;display:grid;align-content:start;gap:12px}.lit h2{margin:0;font-size:26px;outline:0;box-shadow:none}.lit p{margin:0}
-.edit{min-height:293px;padding:14px 16px;display:grid;align-content:start;gap:12px}
+.edit{min-height:293px;max-height:min(48dvh,360px);overflow:auto;padding:14px 16px;display:grid;align-content:start;gap:12px}
 .edit h2{margin:0;font-size:20px;line-height:1.3}
 .edit p{margin:0;color:var(--sub);font-size:14px}
 .row{display:flex;gap:8px;flex-wrap:wrap}
@@ -52,14 +52,16 @@ button{border:0;background:none;padding:0;cursor:pointer}
 .btn:disabled{background:#dfe6ec;border-color:#dfe6ec;color:#5b6c7d;cursor:default}
 .main{background:var(--main);border-color:var(--main);color:#fff}
 .go{padding:8px 12px 12px;display:flex;gap:8px}.go .btn{min-height:54px}.go .main{flex:1;font-size:18px}.go #undo{font-size:15px;border-width:1.5px}
-.face{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-weight:700;font-size:15px;line-height:1.35}.face>span{flex:1}.face>span.yet:after{content:'選んでください';display:block;font-size:13px;background:var(--yel);border-radius:4px;padding:0 6px;width:max-content}.face .kind{flex:none}.face .kind button{min-width:52px}
+.face{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-weight:700;font-size:15px;line-height:1.35}.face>span{flex:1}.face small{display:block;font-size:13px;font-weight:400;color:var(--sub)}.face.yet{background:#fff6d2}.face .btn{min-height:44px;font-size:15px}.face.yet .btn{background:var(--yel);border-color:var(--ink)}
+.hull{gap:14px;align-content:start}.hull h2{font-size:18px}.hull h3{margin:0 0 6px;font-size:15px}.hull .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hull label{font-weight:700;font-size:14px;display:grid;gap:2px}.hull .fld{min-height:46px;border-width:1.5px}.hull .kind{width:max-content}.hull .kind button{min-width:64px}.hull .end{position:sticky;bottom:-14px;margin:0 -16px -14px;padding:10px 16px 14px;background:#fafbfc;border-top:1px solid var(--line);display:flex}
 .grow{flex:1}
 
+.own{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--edge);border-radius:6px;padding:8px 8px 8px 12px;font-weight:700;line-height:1.4}.own small{display:block;font-weight:400;color:var(--sub);font-size:14px}.own.yet{background:#fff6d2;border-color:var(--ink)}
 .done{background:#dde5e8;position:fixed;inset:0;overflow:auto;padding:14px 14px 40px;display:grid;grid-auto-rows:max-content;justify-items:center;align-content:start;gap:16px;z-index:5}
 .paper{background:#fff;width:min(100%,430px);border:1.5px solid var(--ink);animation:put .45s cubic-bezier(.2,.9,.3,1)}
 .more{display:none}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.paper svg{display:block;width:100%;height:auto}
 @keyframes put{from{transform:translateY(26px) rotate(1.6deg);opacity:0}}
-.send{background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:18px;width:min(100%,430px);display:grid;gap:14px}
+.send{background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:18px;width:min(100%,430px);display:grid;align-content:start;gap:14px}
 .send h1{outline:0;box-shadow:none;margin:0;font-size:22px;line-height:1.35}
 .send p{margin:0}
 .send label{font-weight:700;display:grid;gap:4px}
@@ -83,7 +85,7 @@ dialog img{width:100%;border:1px solid var(--line);display:block;margin-bottom:1
  .top{padding:16px 20px 0}.stage{grid-column:1}
  .box{grid-column:2;grid-row:1;border-radius:0;align-content:start;grid-template-rows:auto auto minmax(0,1fr) auto;padding:14px 8px 10px}.face{grid-row:1}.tabs{grid-row:2}.goods{grid-row:3}.go{grid-row:4}.edit,.lit{grid-row:1/5}
  .goods{height:auto;grid-template-columns:repeat(3,1fr)}.goods img{width:88px;height:88px}.goods button{font-size:14px;min-height:112px}
- .edit{height:auto}.say{font-size:15px;top:64px}.app:has(#side:not([hidden])) .say{top:128px}
+ .edit{height:auto;max-height:none}.say{font-size:15px;top:64px}.app:has(#side:not([hidden])) .say{top:128px}
  .done{grid-template-columns:minmax(0,520px) 430px;justify-content:center;gap:16px 32px;padding-top:24px}.back{grid-column:1/3}.paper{width:100%}
 }
 @media(max-height:640px) and (max-width:899px){.goods{height:96px}.edit{min-height:0;height:217px;overflow:auto}}
@@ -100,7 +102,7 @@ dialog img{width:100%;border:1px solid var(--line);display:block;margin-bottom:1
     </header>
     <div class="say" id="say" aria-live="polite"></div><div class="flag" id="flag" hidden><span></span><button></button></div></main>
   <section class="box">
-    <div class="face" id="face" hidden><span id="facet">お客さま側から見て、運転席は</span><div class="kind" role="group" aria-labelledby="facet"><button data-face="1">左</button><button data-face="0">右</button></div></div>
+    <div class="face" id="face" hidden><span id="facet"></span><button class="btn" id="sizeb"></button></div>
     <div class="tabs" id="tabs" role="tablist"></div><div class="goods" id="goods"></div>
     <div class="edit" id="edit" hidden></div>
     <div class="go" id="go"><button class="btn" id="undo">1つ取り消す</button><button class="btn main" id="make">図面にする</button></div>
@@ -165,8 +167,9 @@ const Z = (() => {
 
   /* 主催者が決める条件。初期値は一般的な目安で、すべて変えられる */
   const COND = { name: '', tent: [300, 300], car: [600, 300], ext: 1, gap: 200, need: [], limit: '' };
-  /* o は選ぶまで -1（未記入）。u=1 は台の下。sized は車の大きさを本人が選んだかどうか。left=お客さま側から見て運転席が左。faced はそれを本人が選んだかどうか */
-  const fresh = (c = COND) => ({ name: '', shape: 'tent', plot: [...c.tent], car: [440, 180], sized: false, left: false, faced: false, color: 0, items: [] });
+  /* o は選ぶまで -1（未記入）。u=1 は台の下。sized はテントや車の大きさを本人が選んだかどうか。lot は区画の大きさが決まっているか（free=主催者の指定なし）。tent が [0,0] はテントなし。at は店を動かした先（null なら奥のまん中）。left=お客さま側から見て運転席が左。faced はそれを本人が選んだかどうか */
+  const usual = p => p[0] <= 360 && p[1] <= 360 ? [...p] : p.map(v => Math.min(v, 300));
+  const fresh = (c = COND) => ({ name: '', shape: 'tent', plot: [...c.tent], car: [440, 180], tent: usual(c.tent), at: null, lot: !c.free, sized: false, left: false, faced: false, color: 0, items: [] });
   const plotOf = (S, c) => S.shape === 'car' ? [...c.car] : [...c.tent];
 
   /* 置き方 */
@@ -180,11 +183,25 @@ const Z = (() => {
   const level = (S, p) => { const q = deskOf(S, p); return !q ? 0 : T[q.t].host || (p.u && fitsUnder(p, q)) ? -1 : 1; };
   const carries = (S, p) => level(S, p) ? deskOf(S, p) : null;
   const clash = (S, p, q) => { const a = T[p.t], b = T[q.t]; if (!!a.wall !== !!b.wall || !hit(rect(p), rect(q))) return false; if (a.wall) return true; const m = level(S, p), n = level(S, q); if (a.table && b.table) return true; if (a.table) return !n; if (b.table) return !m; if ((a.host && n < 0) || (b.host && m < 0)) return false; return m === n || (m < 1 && n < 1) || (m === 1 ? b.h > 72 : a.h > 72); };
-  const van = S => S.shape !== 'car' ? null : (([W, D], [L, w]) => { L = Math.min(L, W); w = Math.min(w, D); const x = (W - L) / 2, y = Math.min(20, D - w); const bx = x + (S.left ? 95 : 0); return { x, y, w: L, d: w, cab: 95, left: !!S.left, bx, bw: L - 95, in: { x: bx + 5, y: y + 5, w: L - 105, d: w - 10 } }; })(S.plot, S.car);
+  /* 店が立つ場所。区画の中で動かせる。動かしていなければ、奥のまん中（手前がお客さま側） */
+  const stand = (S, w, d, y) => S.at ? [clamp(S.at[0], 0, S.plot[0] - w), clamp(S.at[1], 0, S.plot[1] - d)] : [s5((S.plot[0] - w) / 2), y];
+  const tentOf = S => { if (S.shape === 'car' || !S.tent[0]) return null; const w = Math.min(S.tent[0], S.plot[0]), d = Math.min(S.tent[1], S.plot[1]), [x, y] = stand(S, w, d, 0); return { x, y, w, d }; };
+  const hull = S => van(S) || tentOf(S);
+  /* 区画の中に、店のまわりの空きがあるか */
+  const slack = S => { const h = hull(S); return !!h && (h.w < S.plot[0] || h.d < S.plot[1]); };
+  const indoor = (S, p) => { if (S.shape === 'car') return within(S, p); const n = tentOf(S), r = rect(p), x = r.x + r.w / 2, y = r.y + r.d / 2; return !n || (x >= n.x && x <= n.x + n.w && y >= n.y && y <= n.y + n.d); };
+  /* テントとの関係。0=中、1=一部が外、2=外 */
+  const where = (S, p) => { const n = tentOf(S); if (!n || !slack(S)) return 0; const v = over(rect(p), n); return v > .999 ? 0 : v < .001 ? 2 : 1; };
+  const van = S => S.shape !== 'car' ? null : (([W, D], [L, w]) => { L = Math.min(L, W); w = Math.min(w, D); const [x, y] = stand(S, L, w, Math.min(20, D - w)); const bx = x + (S.left ? 95 : 0); return { x, y, w: L, d: w, cab: 95, left: !!S.left, bx, bw: L - 95, in: { x: bx + 5, y: y + 5, w: L - 105, d: w - 10 } }; })(S.plot, S.car);
   /* 運転席の向きを変える。車も置いた物も、左右を入れ替える */
-  const turn = S => { S.left = !S.left; for (const p of S.items) { p.x = S.plot[0] - p.x - rect(p).w; fit(S, p); } return S; };
-  /* 区画や車の大きさを変える。並べ直さず、車の中の物は車と一緒に動かす */
-  const resize = (S, f) => { const a = van(S), l = S.items.map(p => within(S, p)); f(S); const b = van(S); S.items.forEach((p, i) => { if (l[i] && a && b) { p.x += b.in.x - a.in.x; p.y += b.in.y - a.in.y; if (T[p.t].wall) { const r = rect(p); if (!p.r && r.y + r.d / 2 > a.y + a.d / 2) p.y += b.d - a.d; if (p.r) p.x = b.left ? b.x + b.w - 5 : b.x - 5; } else { const r = rect(p); p.x = clamp(p.x, b.in.x, Math.max(b.in.x, b.in.x + b.in.w - r.w)); p.y = clamp(p.y, b.in.y, Math.max(b.in.y, b.in.y + b.in.d - r.d)); } } fit(S, p); }); return S; };
+  const turn = S => { if (S.at) S.at[0] = Math.max(0, S.plot[0] - Math.min(S.car[0], S.plot[0]) - S.at[0]); S.left = !S.left; for (const p of S.items) { p.x = S.plot[0] - p.x - rect(p).w; fit(S, p); } return S; };
+  /* 店を区画の中で動かす。中の物も一緒に動く。外の物は動かさない（車の下になる物だけ、よける） */
+  const shift = (S, x, y) => { const a = hull(S); if (!a) return S; const l = S.items.filter(p => indoor(S, p)); S.at = [clamp(s5(x), 0, S.plot[0] - a.w), clamp(s5(y), 0, S.plot[1] - a.d)]; const b = hull(S); for (const p of l) { p.x += b.x - a.x; p.y += b.y - a.y; } for (const p of S.items) fit(S, p); return S; };
+  /* 区画、テント、車の大きさを変える。並べ直さない。テントの中の物は、こぼれる時だけ内側へ寄せる（寄せた数は pulled） */
+  let pulled = 0;
+  const resize = (S, f) => { pulled = 0; const h = hull(S), carry = S.items.map(p => carries(S, p)), inn = S.items.map(p => indoor(S, p)), full = S.items.map(p => !where(S, p)); f(S); { const g = hull(S); if (S.at && h && g) S.at = [clamp(s5(S.at[0] + (h.w - g.w) / 2), 0, S.plot[0] - g.w), clamp(S.at[1], 0, S.plot[1] - g.d)]; }
+    if (S.shape !== 'car') { const g = tentOf(S); if (h && g) { const dx = g.x + g.w / 2 - h.x - h.w / 2, dy = g.y - h.y, m = new Map(); const go = (p, i) => { if (m.has(p)) return m.get(p); const q = carry[i], x = p.x, y = p.y; if (q && inn[i]) { const [a, b] = go(q, S.items.indexOf(q)); p.x += a; p.y += b; } else if (inn[i]) { p.x += dx; p.y += dy; const r = rect(p); if (full[i]) { p.x = clamp(p.x, g.x, Math.max(g.x, g.x + g.w - r.w)); p.y = clamp(p.y, g.y, Math.max(g.y, g.y + g.d - r.d)); if (Math.abs(p.x - x - dx) + Math.abs(p.y - y - dy) > 4) pulled++; } } const v = [p.x - x, p.y - y]; m.set(p, v); return v; }; S.items.forEach(go); } for (const p of S.items) fit(S, p); return S; }
+    const a = h && h.in ? h : null, l = inn, b = van(S); S.items.forEach((p, i) => { if (l[i] && a && b) { p.x += b.in.x - a.in.x; p.y += b.in.y - a.in.y; if (T[p.t].wall) { const r = rect(p); if (!p.r && r.y + r.d / 2 > a.y + a.d / 2) p.y += b.d - a.d; if (p.r) p.x = b.left ? b.x + b.w - 5 : b.x - 5; } else { const r = rect(p); p.x = clamp(p.x, b.in.x, Math.max(b.in.x, b.in.x + b.in.w - r.w)); p.y = clamp(p.y, b.in.y, Math.max(b.in.y, b.in.y + b.in.d - r.d)); } } fit(S, p); }); return S; };
   const inside = (r, k) => r.x >= k.x && r.y >= k.y && r.x + r.w <= k.x + k.w && r.y + r.d <= k.y + k.d;
   const within = (S, p) => { const v = van(S), r = rect(p); return !!v && (!!T[p.t].wall || inside({ x: r.x + r.w / 2, y: r.y + r.d / 2, w: 0, d: 0 }, v.in)); };
   const s5 = v => Math.round(v / 5) * 5;
@@ -197,45 +214,49 @@ const Z = (() => {
     }
     let r = rect(p), k = { x: 0, y: 0, w: W, d: D }; if (within(S, p) && r.w <= v.in.w && r.d <= v.in.d) k = v.in;
     p.x = clamp(s5(p.x), k.x, Math.max(k.x, k.x + k.w - r.w)); p.y = clamp(s5(p.y), k.y, Math.max(k.y, k.y + k.d - r.d));
-    if (v && k !== v.in) { r = rect(p); if (hit(r, v)) p.y = Math.min(v.y + v.d, Math.max(0, D - r.d)); }
+    if (v && k !== v.in) { r = rect(p); if (hit(r, v)) { const c = [[p.x, v.y + v.d], [p.x, v.y - r.d], [v.x - r.w, p.y], [v.x + v.w, p.y]].filter(([x, y]) => x >= 0 && y >= 0 && x + r.w <= W && y + r.d <= D).sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.y) - Math.hypot(b[0] - p.x, b[1] - p.y))[0]; if (c) [p.x, p.y] = c; else p.y = Math.min(v.y + v.d, Math.max(0, D - r.d)); } }
     return p;
   }
   const FLOOR = 50, wallZ = { hatch: 8, door: 0, fan: 135 };
   const baseZ = (S, p) => { const f = within(S, p) ? FLOOR : 0; if (T[p.t].wall) return f + wallZ[p.t]; const n = level(S, p); return f + (n > 0 ? T[deskOf(S, p).t].h : 0); };
 
-  /* 1つ足すときの、実際にありそうな場所を選ぶ。inn=車の中に置くか */
-  function place(S, t, o = -1, inn = !T[t].out) {
-    const [W, D] = S.plot, d = T[t], v = van(S), hot = S.items.filter(q => T[q.t].heat).map(rect), gas = S.items.filter(q => T[q.t].fuel).map(rect), all = [];
+  /* 1つ足すときの、実際にありそうな場所を選ぶ。inn=車やテントの中に置くか */
+  function place(S, t, o = -1, inn = !T[t].out, last = 0) {
+    const [W, D] = S.plot, d = T[t], v = van(S), n = slack(S) ? tentOf(S) : null, off = !inn && (v || n), X0 = n && inn ? n.x : 0, Y0 = n && inn ? n.y : 0, X1 = n && inn ? n.x + n.w : W, hot = S.items.filter(q => T[q.t].heat).map(rect), gas = S.items.filter(q => T[q.t].fuel).map(rect), all = [];
     if (d.wall) { if (!v) return fit(S, { t, x: 0, y: 0, r: 0, o }); const e = v.bw, spots = t === 'door' ? [[v.left ? v.x + v.w : v.x, v.y + v.d / 2], [v.bx + 40, v.y]] : t === 'fan' ? [[hot.length ? hot[0].x + hot[0].w / 2 : v.bx + e / 2, v.y], [v.bx + 40, v.y], [v.bx + e - 40, v.y]] : [[v.bx + e / 2, v.y + v.d], [v.bx + e / 2, v.y]]; for (const [x, y] of spots) { const p = fit(S, { t, x: x - d.w / 2, y: y - 5, r: 0, o }); if (!S.items.some(q => clash(S, p, q))) return p; } return fit(S, { t, x: spots[0][0] - d.w / 2, y: spots[0][1] - 5, r: 0, o }); }
-    const near = r => hot.length ? Math.min(...hot.map(h => gap(r, h))) : 0, room = v && inn ? v.in : { x: 0, y: 0, w: W, d: D }, tables = S.items.filter(q => T[q.t].table && (!v || within(S, q) === inn));
+    const near = r => hot.length ? Math.min(...hot.map(h => gap(r, h))) : 0, room = v && inn ? v.in : n && inn ? n : { x: 0, y: 0, w: W, d: D }, tables = S.items.filter(q => T[q.t].table && (!(v || n) || indoor(S, q) === inn));
     for (const rot of [0, 1]) for (let y = room.y; y <= room.y + room.d; y += 10) for (let x = room.x; x <= room.x + room.w; x += 10) for (const u of [0, 1]) {
-      const p = { t, x, y, r: rot, o, ...(u ? { u } : {}) }, r = rect(p); if (!inside(r, room) || (v && !inn && hit(r, v))) continue;
+      const p = { t, x, y, r: rot, o, ...(u ? { u } : {}) }, r = rect(p); if (!inside(r, room) || (off && hit(r, off))) continue;
       const lv = level(S, p), h0 = lv < 0 && deskOf(S, p); if (u && (lv >= 0 || T[h0.t].host)) continue; if (S.items.some(q => clash(S, p, q))) continue;
       const back = v && inn ? Math.min(r.y - room.y, room.y + room.d - r.y - r.d + 4) : r.y - room.y, wall = Math.min(r.x - room.x, room.x + room.w - r.x - r.w, back), front = room.y + room.d - r.y - r.d;
       let s = rot * 15 + (lv > 0 && !d.top ? 400 : lv < 0 ? (T[h0.t].host && ['tank', 'waste', 'pail'].includes(t) ? -60 : 160) : 0);
       const tb = d.top && lv > 0 && tables.find(q => inside(r, rect(q)));
-      if (d.table) s += v && inn ? back * 3 + (r.x - room.x) * .2 : tables.length ? (tables.length > 1 ? wall * 3 + r.y * .2 : W - r.x - r.w + r.y * .2) : front * 3 + Math.abs(r.x + r.w / 2 - W / 2) * .2;
-      else if (d.top) { s += tb ? (d.heat ? (W - r.x - r.w) * .6 : r.x * .6) + Math.abs(r.y + r.d / 2 - rect(tb).y - rect(tb).d / 2) + rot * 40 : 300 + wall * 2; if (d.heat && gas.length) s -= Math.min(200, Math.min(...gas.map(g => gap(r, g)))) * 1.5; }
-      else if (d.fuel) s += -Math.min(260, near(r)) * 2 + wall * 1.5 + r.y * .3;
+      if (n && !inn && d.id !== 'board') s += Math.abs(gap(r, n) - 40) + Math.abs(r.x + r.w / 2 - n.x - n.w / 2) * .2 + ((r.y >= n.y + n.d) === !!d.burn ? 90 : 0);
+      else if (d.table) s += v && inn ? back * 3 + (r.x - room.x) * .2 : tables.length ? (tables.length > 1 ? wall * 3 + (r.y - Y0) * .2 : X1 - r.x - r.w + (r.y - Y0) * .2) : front * 3 + Math.abs(r.x + r.w / 2 - (X0 + X1) / 2) * .2;
+      else if (d.top) { s += tb ? (d.heat ? (X1 - r.x - r.w) * .6 : (r.x - X0) * .6) + Math.abs(r.y + r.d / 2 - rect(tb).y - rect(tb).d / 2) + rot * 40 : 300 + wall * 2; if (d.heat && gas.length) s -= Math.min(200, Math.min(...gas.map(g => gap(r, g)))) * 1.5; }
+      else if (d.fuel) s += -Math.min(260, near(r)) * 2 + wall * 1.5 + (r.y - Y0) * .3;
       else if (d.id === 'ext') s += hot.length ? Math.abs(near(r) - 60) + wall * .8 : front * .3 + wall * 2;
       else if (d.id === 'board') s += front * 2 + Math.min(r.x, W - r.x - r.w) * 3;
       else if (d.heat) s += wall - Math.min(100, near(r)) * .2;
-      else s += wall * 3 + r.y * .25;
+      else s += wall * 3 + (r.y - Y0) * .25;
       const crowd = S.items.filter(q => !T[q.t].table && !T[q.t].top && !T[q.t].wall).map(q => gap(r, rect(q))); if (!d.top && crowd.length && Math.min(...crowd) < 10) s += 12;
       all.push([s, p]);
     }
-    if (!all.length) return v && inn && !T[t].top ? place(S, t, o, false) : fit(S, { t, x: room.x + (room.w - d.w) / 2, y: room.y + (room.d - d.d) / 2, r: 0, o });
+    if (!all.length) return !last && (n || (v && inn && !T[t].top)) ? place(S, t, o, !inn, 1) : fit(S, { t, x: room.x + (room.w - d.w) / 2, y: room.y + (room.d - d.d) / 2, r: 0, o });
     let b = all[0]; for (const a of all) if (a[0] < b[0]) b = a; return b[1];
   }
   const RANK = t => T[t].wall ? 9 : T[t].table ? 0 : T[t].top && T[t].heat ? 1 : T[t].heat ? 2 : T[t].fuel ? 3 : t === 'ext' ? 4 : T[t].top ? 6 : ['sink', 'wash', 'fridge'].includes(t) ? .5 : 5;
-  function arrange(S) { const l = S.items.map(p => [p, S.shape === 'car' && S.placed ? within(S, p) : !T[p.t].out]).sort((a, b) => RANK(a[0].t) - RANK(b[0].t)); S.items = []; for (const [p, inn] of l) if (S.shape === 'car' || !T[p.t].wall) S.items.push(place(S, p.t, p.o, inn)); return S; }
+  function arrange(S) { const l = S.items.map(p => [p, S.placed && (S.shape === 'car' || slack(S)) ? indoor(S, p) : !T[p.t].out]).sort((a, b) => RANK(a[0].t) - RANK(b[0].t)); S.items = []; for (const [p, inn] of l) if (S.shape === 'car' || !T[p.t].wall) S.items.push(place(S, p.t, p.o, inn)); return S; }
 
   /* 選んでいないことは、勝手に埋めず「未記入」のまま知らせる */
   const blank = p => !!T[p.t].o && !(p.o >= 0);
+  const m2 = a => a.map(v => v / 100 + 'm').join('×');
   /* 確認が要るところ。合否は決めず、見てほしい点だけを挙げる */
   function check(S, c = COND) {
     const o = [], n = t => S.items.filter(p => p.t === t).length, hot = S.items.filter(p => T[p.t].heat), use = S.items.filter(p => T[p.t].heat || T[p.t].burn);
     const need = !use.length || !c.ext ? 0 : c.ext === 2 ? use.length : 1;
+    const [bw, bd] = S.shape === 'car' ? S.car : S.tent; if (S.lot && S.sized && (bw > S.plot[0] || bd > S.plot[1])) o.push({ k: 'size', t: `${S.shape === 'car' ? '車' : 'テント'}${m2([bw, bd])}が、区画${m2(S.plot)}に入りません`, fix: 'size' });
+    if (!c.free && c.tent && c.car && String(S.plot) !== String(plotOf(S, c))) o.push({ k: 'plot', t: `区画${S.lot ? m2(S.plot) : ''}が、指定の${m2(plotOf(S, c))}と違います`, fix: 'size' });
     if (n('ext') < need) o.push({ k: 'ext', t: n('ext') ? `消火器があと${need - n('ext')}本いります` : '消火器が見当たりません', fix: 'ext' });
     for (const t of c.need || []) if (T[t] && !n(t)) o.push({ k: 'need', t: `${T[t].n}が見当たりません`, fix: t });
     if (c.gap) { const g = S.items.filter(p => p.t === 'lp').flatMap(p => hot.map(q => gap(rect(p), rect(q)))), m = Math.min(...g); if (g.length && m < c.gap) o.push({ k: 'gap', t: `ボンベと火の間が約${Math.floor(m / 10) / 10}m（目安${c.gap / 100}m）`, fix: 'gap' }); }
@@ -256,13 +277,13 @@ const Z = (() => {
   const seal = u => b64([...u, ...sum(u)]), open = s => { try { const u = un64(s), d = u.slice(0, -2), [a, b] = sum(d); return d.length && a === u.at(-2) && b === u.at(-1) ? d : null; } catch { return null; } };
   function encode(S) {
     const l = S.items.slice(0, 60);
-    return seal([2, (S.shape === 'car' ? 1 : 0) | (S.color || 0) << 1 | (S.sized ? 16 : 0) | (S.left ? 32 : 0) | (S.faced ? 64 : 0), ...S.plot.map(v => clamp(Math.round(v / 10), 10, 200)), ...S.car.map(v => clamp(Math.round(v / 10), 10, 120)), l.length, ...l.flatMap(p => [T[p.t].i, p.x / 5, p.y / 5, (p.r ? 1 : 0) | (p.u ? 2 : 0) | ((p.o ?? -1) + 1) << 2]), ...new TextEncoder().encode(cut(S.name, 40))]);
+    return seal([3, (S.shape === 'car' ? 1 : 0) | (S.color || 0) << 1 | (S.sized ? 16 : 0) | (S.left ? 32 : 0) | (S.faced ? 64 : 0) | (S.lot ? 128 : 0), ...S.plot.map(v => clamp(Math.round(v / 10), 10, 200)), ...S.car.map(v => clamp(Math.round(v / 10), 10, 120)), ...S.tent.map(v => clamp(Math.round(v / 10), 0, 200)), ...(S.at ? S.at.map(v => clamp(Math.round(v / 5), 0, 254)) : [255, 255]), l.length, ...l.flatMap(p => [T[p.t].i, p.x / 5, p.y / 5, (p.r ? 1 : 0) | (p.u ? 2 : 0) | ((p.o ?? -1) + 1) << 2]), ...new TextEncoder().encode(cut(S.name, 40))]);
   }
   function decode(s) {
-    const u = open(String(s || '')); if (!u || u[0] !== 2 || u.length < 7) return null;
-    const S = { name: '', shape: u[1] & 1 ? 'car' : 'tent', plot: [u[2] * 10, u[3] * 10].map(v => clamp(v, 100, 2000)), car: [u[4] * 10, u[5] * 10].map(v => clamp(v, 100, 1200)), sized: !!(u[1] & 16), left: !!(u[1] & 32), faced: !!(u[1] & 64), color: Math.min(u[1] >> 1 & 7, CLOTH.length - 1), items: [] }, n = u[6]; if (n > 60 || u.length < 7 + n * 4) return null;
-    for (let i = 0; i < n; i++) { const [t, x, y, f] = u.slice(7 + i * 4, 11 + i * 4), d = ITEMS[t]; if (d) S.items.push(fit(S, { t: d.id, x: x * 5, y: y * 5, r: f & 1, o: d.o ? Math.min((f >> 2) - 1, d.o.length - 1) : -1, ...(f & 2 ? { u: 1 } : {}) })); }
-    S.name = cut(new TextDecoder().decode(u.slice(7 + n * 4)), 40); return S;
+    const u = open(String(s || '')); if (!u || ![2, 3].includes(u[0])) return null; const g = u[0] === 3 ? 11 : 7; if (u.length < g) return null; /* 2 は、テントと区画が同じだった頃のリンク */
+    const S = { name: '', shape: u[1] & 1 ? 'car' : 'tent', plot: [u[2] * 10, u[3] * 10].map(v => clamp(v, 100, 2000)), car: [u[4] * 10, u[5] * 10].map(v => clamp(v, 100, 1200)), tent: g === 7 ? (u[1] & 1 ? [300, 300] : [u[2] * 10, u[3] * 10].map(v => clamp(v, 100, 2000))) : u[6] && u[7] ? [u[6] * 10, u[7] * 10].map(v => clamp(v, 100, 2000)) : [0, 0], at: g === 7 || u[8] === 255 ? null : [u[8] * 5, u[9] * 5], lot: g === 7 || !!(u[1] & 128), sized: g === 7 && !(u[1] & 1) || !!(u[1] & 16), left: !!(u[1] & 32), faced: !!(u[1] & 64), color: Math.min(u[1] >> 1 & 7, CLOTH.length - 1), items: [] }, n = u[g - 1]; if (n > 60 || u.length < g + n * 4) return null;
+    for (let i = 0; i < n; i++) { const [t, x, y, f] = u.slice(g + i * 4, g + 4 + i * 4), d = ITEMS[t]; if (d) S.items.push(fit(S, { t: d.id, x: x * 5, y: y * 5, r: f & 1, o: d.o ? Math.min((f >> 2) - 1, d.o.length - 1) : -1, ...(f & 2 ? { u: 1 } : {}) })); }
+    S.name = cut(new TextDecoder().decode(u.slice(g + n * 4)), 40); return S;
   }
   const encCond = c => { const need = ITEMS.map((t, i) => c.need.includes(t.id) ? i : -1).filter(i => i >= 0), n = new TextEncoder().encode(cut(c.name, 40)); return seal([1, ...c.tent.map(v => v / 10), ...c.car.map(v => v / 10), c.ext, c.gap / 10, need.length, ...need, n.length, ...n, ...new TextEncoder().encode(cut(c.limit, 40))].map(v => clamp(Math.round(v), 0, 255))); };
   function decCond(s) {
@@ -276,14 +297,17 @@ const Z = (() => {
   const txt = (x, y, t, z = 3.4, e = '') => `<text x="${f1(x)}" y="${f1(y)}" font-size="${f1(z * 10) / 10}" ${e}>${esc(t)}</text>`, line = (a, b, c, d, w = .25, e = '') => `<line x1="${f1(a)}" y1="${f1(b)}" x2="${f1(c)}" y2="${f1(d)}" stroke="${INK}" stroke-width="${w}" ${e}/>`;
   /* 1つの平面。q=描く範囲(cm)、box=紙の上の枠(mm) */
   function plan(S, ord, q, box, o = {}) {
-    const k = Math.min(box.w / q.w, box.d / q.d), gx = box.x + (box.w - q.w * k) / 2, gy = box.y + (box.d - q.d * k) / 2, X = x => f1(gx + (x - q.x) * k), Y = y => f1(gy + (y - q.y) * k), s = [], v = van(S), x0 = X(q.x), x1 = X(q.x + q.w), y0 = Y(q.y), y1 = Y(q.y + q.d);
+    const k = Math.min(box.w / q.w, box.d / q.d), gx = box.x + (box.w - q.w * k) / 2, gy = box.y + (box.d - q.d * k) / 2, X = x => f1(gx + (x - q.x) * k), Y = y => f1(gy + (y - q.y) * k), s = [], v = van(S), n = o.in ? null : tentOf(S), h = o.in ? null : v || n, room = !o.in && (!h || h.w < q.w || h.d < q.d), x0 = X(q.x), x1 = X(q.x + q.w), y0 = Y(q.y), y1 = Y(q.y + q.d);
     for (let x = q.x; x <= q.x + q.w; x += 50) s.push(`<line x1="${X(x)}" y1="${y0}" x2="${X(x)}" y2="${y1}" stroke="#cfdbe6" stroke-width=".15"/>`); for (let y = q.y; y <= q.y + q.d; y += 50) s.push(`<line x1="${x0}" y1="${Y(y)}" x2="${x1}" y2="${Y(y)}" stroke="#cfdbe6" stroke-width=".15"/>`);
-    const wall = o.in ? `stroke-width="1.5"` : `stroke-width=".7" ${v ? 'stroke-dasharray="2.4 1.4"' : ''}`; s.push(`<rect x="${x0}" y="${y0}" width="${f1(q.w * k)}" height="${f1(q.d * k)}" fill="none" stroke="${INK}" ${wall}/>`);
+    const wall = o.in ? `stroke-width="1.5"` : `stroke-width=".7" ${v || room ? 'stroke-dasharray="2.4 1.4"' : ''}`; s.push(`<rect x="${x0}" y="${y0}" width="${f1(q.w * k)}" height="${f1(q.d * k)}" fill="none" stroke="${INK}" ${wall}/>`);
     if (o.in) s.push(txt(v.left ? x0 - 2.5 : x1 + 2.5, (y0 + y1) / 2, '運転席', 3.2, `writing-mode="tb" text-anchor="middle"`));
-    else if (!v) for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]]) s.push(`<rect x="${x - 1.2}" y="${y - 1.2}" width="2.4" height="2.4" fill="${INK}"/>`);
+    else if (!v) { if (n) { const a = X(n.x), b = X(n.x + n.w), c = Y(n.y), e = Y(n.y + n.d); if (room) s.push(`<rect x="${a}" y="${c}" width="${f1(b - a)}" height="${f1(e - c)}" fill="#f3f7fa" stroke="${INK}" stroke-width=".7" ${S.sized ? '' : 'stroke-dasharray="1 1"'}/>`); for (const [x, y] of [[a, c], [b, c], [a, e], [b, e]]) s.push(`<rect x="${x - 1.2}" y="${y - 1.2}" width="2.4" height="2.4" fill="${INK}"/>`); } }
     else s.push(`<rect x="${X(v.x)}" y="${Y(v.y)}" width="${f1(v.w * k)}" height="${f1(v.d * k)}" rx="1.2" fill="#eaf0f5" stroke="${INK}" stroke-width=".5"/>`, line(X(v.left ? v.bx : v.bx + v.bw), Y(v.y), X(v.left ? v.bx : v.bx + v.bw), Y(v.y + v.d), .4), txt(X(v.bx + v.bw / 2), Y(v.y + v.d / 2) + 1, '車', 3.6, 'text-anchor="middle"'), txt(X(v.left ? v.x + v.cab / 2 : v.bx + v.bw + v.cab / 2), Y(v.y + v.d / 2) + 1, '運転席', 2.6, 'text-anchor="middle"'));
-    const mm = [q.w, q.d], g = o.in ? 8 : 5, sx = o.in && v.left ? x1 : x0, sd = sx === x0 ? -1 : 1;
-    s.push(line(x0, y0 - g, x1, y0 - g), line(x0, y0 - g - 2, x0, y0 - 2.5), line(x1, y0 - g - 2, x1, y0 - 2.5), txt((x0 + x1) / 2, y0 - g - 1.2, (mm[0] * 10).toLocaleString(), 3.4, 'text-anchor="middle"'), line(sx + sd * g, y0, sx + sd * g, y1), line(sx + sd * (g + 2), y0, sx + sd * 2.5, y0), line(sx + sd * (g + 2), y1, sx + sd * 2.5, y1), `<text transform="translate(${f1(sx + sd * g + (sd < 0 ? -1.2 : 3.8))} ${f1((y0 + y1) / 2)}) rotate(-90)" font-size="3.4" text-anchor="middle">${(mm[1] * 10).toLocaleString()}</text>`, txt((x0 + x1) / 2, y1 + g + (o.in ? 3 : 1.5), '▼ お客さま側（通路）', 3.4, 'text-anchor="middle" font-weight="700"'));
+    /* 店が区画より小さいときは、内側に「空き・店・空き」の内訳、外側に区画全体を書く */
+    const ch = o.chain && room && h && S.sized && !(v ? S.car : S.tent).some((x, i) => x > S.plot[i]), num = v => (Math.round(v) * 10).toLocaleString(), whole = v => o.in || S.lot ? num(v) : '未記入';
+    if (ch) { const run = (p, up) => { const P = up ? x => X(x) : Y, at = (up ? y0 : x0) - 5; for (let i = 0; i < 3; i++) { const a = P(p[i]), b = P(p[i + 1]); if (p[i + 1] - p[i] < 1) continue; up ? s.push(line(a, at, b, at, .2), line(a, at - 1.4, a, at + 1.4, .3), line(b, at - 1.4, b, at + 1.4, .3)) : s.push(line(at, a, at, b, .2), line(at - 1.4, a, at + 1.4, a, .3), line(at - 1.4, b, at + 1.4, b, .3)); if (b - a > 7) s.push(up ? txt((a + b) / 2, at - 1, num(p[i + 1] - p[i]), 2.8, 'text-anchor="middle"') : `<text transform="translate(${f1(at - 1)} ${f1((a + b) / 2)}) rotate(-90)" font-size="2.8" text-anchor="middle">${num(p[i + 1] - p[i])}</text>`); } }; run([0, h.x, h.x + h.w, S.plot[0]], 1); run([0, h.y, h.y + h.d, S.plot[1]], 0); }
+    const mm = [q.w, q.d], g = o.in ? 8 : ch ? 11 : 5, gb = o.in ? 8 : 5, sx = o.in && v.left ? x1 : x0, sd = sx === x0 ? -1 : 1;
+    s.push(line(x0, y0 - g, x1, y0 - g), line(x0, y0 - g - 2, x0, y0 - 2.5), line(x1, y0 - g - 2, x1, y0 - 2.5), txt((x0 + x1) / 2, y0 - g - 1.2, whole(mm[0]), 3.4, 'text-anchor="middle"'), line(sx + sd * g, y0, sx + sd * g, y1), line(sx + sd * (g + 2), y0, sx + sd * 2.5, y0), line(sx + sd * (g + 2), y1, sx + sd * 2.5, y1), `<text transform="translate(${f1(sx + sd * g + (sd < 0 ? -1.2 : 3.8))} ${f1((y0 + y1) / 2)}) rotate(-90)" font-size="3.4" text-anchor="middle">${whole(mm[1])}</text>`, txt((x0 + x1) / 2, y1 + gb + (o.in ? 3 : 1.5), '▼ お客さま側（通路）', 3.4, 'text-anchor="middle" font-weight="700"'));
     const base = t => t.table || t.host, z = p => base(T[p.t]) ? 0 : level(S, p) < 0 ? 1 : 2; /* 台、下の物（点線）、上の物の順に重ねる */
     /* 台の番号は、上や下の物に隠れない所に書く */
     const free = p => { const r = rect(p), m = 2.6 / k, on = ord.filter(a => a.p !== p && !T[a.p.t].wall && carries(S, a.p) === p).map(a => rect(a.p)); let best = [-1, r.x + m, r.y + m]; for (let i = 0; i <= 12; i++) for (let j = 0; j <= 4; j++) { const x = r.x + m + (r.w - m * 2) * i / 12, y = r.y + m + (r.d - m * 2) * j / 4, g = Math.min(m * 1.3, ...on.map(o => gap({ x, y, w: 0, d: 0 }, o) || -1)); if (g > best[0] + .01) best = [g, x, y]; } return best; };
@@ -293,16 +317,17 @@ const Z = (() => {
       const fr = base(t) && free(p), cx = fr ? X(fr[1]) : X(r.x) + w / 2, cy = fr ? Y(fr[2]) : Y(r.y) + h / 2;
       s.push(`<rect x="${X(r.x)}" y="${Y(r.y)}" width="${f1(w)}" height="${f1(h)}" fill="${red ? '#ffd9d9' : hot ? '#ffe5d1' : t.fuel ? '#fff3bf' : '#fff'}" ${un ? 'fill-opacity="0"' : t.table ? 'fill-opacity=".55"' : ''} stroke="${red ? '#c8101b' : INK}" stroke-width="${hot || red ? .6 : .35}" ${un ? 'stroke-dasharray="1.2 .8"' : ''}/>${hot ? line(X(r.x), Y(r.y + r.d), X(r.x + r.w), Y(r.y), .2) : ''}<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(c * .72)}" fill="#fff" stroke="${INK}" stroke-width=".25"/>${txt(cx, cy + c * .34, String(n), c * .95, 'text-anchor="middle" font-weight="700"')}`);
     }
+    if (n && room) { const low = q.d - n.y - n.d > 25, x = X(n.x) + 1.5, y = low ? Y(n.y + n.d) + 3.6 : n.y > 25 ? Y(n.y) - 1.2 : 0; if (y) s.push(txt(x, y, S.sized ? 'テント' : 'テント（大きさ未記入）', 3, 'font-weight="700" stroke="#fff" stroke-width=".9" paint-order="stroke" stroke-linejoin="round"')); }
     return s.join('');
   }
   function sheet(S, o = {}) {
-    const [W, D] = S.plot, v = van(S), ord = S.items.map((p, i) => ({ p, n: i + 1 })), LH = Math.min(8, 86 / Math.max(1, Math.ceil(S.items.length / 2))), s = [], size = v ? (S.sized ? `車 ${S.car[0] / 100}m × ${S.car[1] / 100}m` : '車の大きさ 未記入') + (S.faced ? '' : '　運転席の向き 未記入') : '';
-    s.push(`<rect width="210" height="297" fill="#fff"/>`, txt(15, 19, v ? '車内配置図' : '店舗配置図', 7, 'font-weight="700"'), txt(195, 14, o.event || '', 3.6, 'text-anchor="end"'), txt(195, 20, o.no ? `区画番号 ${o.no}` : '', 4.2, 'text-anchor="end" font-weight="700"'), line(15, 23, 195, 23, .6), txt(15, 31, S.name || '（店名なし）', 6, 'font-weight="700"'), txt(195, 31, `${v ? 'キッチンカー　' + size : 'テント'}　区画 ${W / 100}m × ${D / 100}m`, 3.6, 'text-anchor="end"'));
-    if (v) { const e = { x: v.bx, y: v.y, w: v.bw, d: v.d }, inn = ord.filter(a => within(S, a.p)), out = ord.filter(a => !within(S, a.p));
-      s.push(plan(S, inn, e, { x: 26, y: 46, w: 158, d: 76 }, { in: 1 }), txt(15, 137, '車の外（区画の中の置き場所）', 3.8, 'font-weight="700"'), plan(S, out, { x: 0, y: 0, w: W, d: D }, { x: 60, y: 145, w: 90, d: 30 })); }
-    else s.push(plan(S, ord, { x: 0, y: 0, w: W, d: D }, { x: 34, y: 46, w: 150, d: 128 }));
+    const [W, D] = S.plot, v = van(S), ord = S.items.map((p, i) => ({ p, n: i + 1 })), LH = Math.min(8, 86 / Math.max(1, Math.ceil(S.items.length / 2))), s = [], size = v ? (S.sized ? `車 ${S.car[0] / 100}m × ${S.car[1] / 100}m` : '車の大きさ 未記入') + (S.faced ? '' : '　運転席の向き 未記入') : !S.sized ? 'テントの大きさ 未記入' : S.tent[0] ? `テント ${S.tent[0] / 100}m × ${S.tent[1] / 100}m` : 'テントなし', over = check(S, { free: 1 }).find(x => x.k === 'size');
+    s.push(`<rect width="210" height="297" fill="#fff"/>`, txt(15, 19, v ? '車内配置図' : '店舗配置図', 7, 'font-weight="700"'), txt(195, 14, o.event || '', 3.6, 'text-anchor="end"'), txt(195, 20, o.no ? `区画番号 ${o.no}` : '', 4.2, 'text-anchor="end" font-weight="700"'), line(15, 23, 195, 23, .6), txt(15, 31, S.name || '（店名なし）', 6, 'font-weight="700"'), txt(195, 31, `${v ? 'キッチンカー　' : ''}${size}　${S.lot ? `区画 ${W / 100}m × ${D / 100}m` : '区画の大きさ 未記入'}`, 3.6, 'text-anchor="end"')); if (over) s.push(txt(195, 36.5, over.t, 3.4, 'text-anchor="end" font-weight="700" fill="#c8101b"'));
+    if (v) { const e = { x: v.bx, y: v.y, w: v.bw, d: v.d }, inn = ord.filter(a => within(S, a.p)), out = ord.filter(a => !within(S, a.p)), big = D > v.d + 120 || !!S.at || out.length > 2;
+      s.push(plan(S, inn, e, { x: 26, y: 46, w: 158, d: big ? 50 : 76 }, { in: 1 }), txt(15, big ? 113 : 137, '車の外（区画の中の置き場所）', 3.8, 'font-weight="700"'), plan(S, out, { x: 0, y: 0, w: W, d: D }, big ? { x: 45, y: 129, w: 120, d: 48 } : { x: 60, y: 145, w: 90, d: 30 }, { chain: big })); }
+    else s.push(plan(S, ord, { x: 0, y: 0, w: W, d: D }, slack(S) && S.sized ? { x: 34, y: 54, w: 150, d: 120 } : { x: 34, y: 46, w: 150, d: 128 }, { chain: 1 }));
     const y0 = 192; s.push(line(15, y0 - 5, 195, y0 - 5, .4)); const half = Math.ceil(ord.length / 2), z = Math.min(3.8, LH * .62);
-    ord.forEach(({ p, n }, i) => { const c = i < half ? 0 : 1, y = y0 + 1 + (i % (half || 1)) * LH, t = T[p.t], l = level(S, p), at = l > 0 ? '　台の上' : l < 0 ? '　台の下' : ''; s.push(txt(17 + c * 91, y, `${n}`, z, 'font-weight="700"'), txt(25 + c * 91, y, `${label(p)}　${t.w}×${t.wall ? t.h : t.d}cm${at}`, z, t.id === 'ext' ? 'fill="#c8101b"' : '')); });
+    ord.forEach(({ p, n }, i) => { const c = i < half ? 0 : 1, y = y0 + 1 + (i % (half || 1)) * LH, t = T[p.t], l = level(S, p), at = (l > 0 ? '　台の上' : l < 0 ? '　台の下' : '') + (v || !S.sized ? '' : ['', '　一部テントの外', '　テントの外'][where(S, p)]); s.push(txt(17 + c * 91, y, `${n}`, z, 'font-weight="700"'), txt(25 + c * 91, y, `${label(p)}　${t.w}×${t.wall ? t.h : t.d}cm${at}`, z, t.id === 'ext' ? 'fill="#c8101b"' : '')); });
     s.push(line(15, 280, 195, 280, .4), txt(15, 285.5, `火気・発電機：${fires(S) || 'なし'}`.slice(0, 70), 3.2), txt(15, 290.5, `燃料：${fuels(S) || 'なし'}　／　消火器：${exts(S) || 'なし'}`.slice(0, 80), 3.2), txt(195, 294.5, '寸法はmm。点線は台の下。出店者の申告による図で、適否を示すものではありません', 2.4, 'text-anchor="end" fill="#55677a"'));
     return `<svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(S.name)}の配置図" font-family="'BIZ UDPGothic','Hiragino Sans','Yu Gothic UI',sans-serif" fill="${INK}">${s.join('')}</svg>`;
   }
@@ -327,7 +352,7 @@ const Z = (() => {
   const issues = (e, c) => e.broken ? [{ k: 'broken', t: 'リンクが途中で切れています' }] : !e.S ? [{ k: 'none', t: '図がまだ届いていません' }] : check(e.S, c);
   const csv = rows => '\ufeff' + rows.map(r => r.map(v => { const s = String(v ?? ''), t = /^[=+\-@\t\r]/.test(s) ? "'" + s : s; return `"${t.replace(/"/g, '""')}"`; }).join(',')).join('\r\n');
 
-  return { esc, CLOTH, ITEMS, T, CATS, COND, fresh, plotOf, rect, gap, clash, fit, van, turn, resize, within, deskOf, fitsUnder, level, carries, baseZ, place, arrange, blank, check, label, fires, fuels, exts, encode, decode, encCond, decCond, links, sheet, table, collect, issues, csv, cut };
+  return { esc, CLOTH, ITEMS, T, CATS, COND, fresh, plotOf, rect, gap, clash, fit, van, tentOf, hull, slack, indoor, where, shift, usual, m2, get pulled() { return pulled; }, turn, resize, within, deskOf, fitsUnder, level, carries, baseZ, place, arrange, blank, check, label, fires, fuels, exts, encode, decode, encCond, decCond, links, sheet, table, collect, issues, csv, cut };
 })();
 
 /* 模型を、線と色面の絵として描く部分。外部の部品は使わない。影は使わない。
@@ -551,7 +576,7 @@ const STALL = (() => {
   const dash = (W, D) => memo(`~d${W},${D}`, () => { const m = new Mesh(), l = 22, seg = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / 40); for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; x1 !== x0 ? m.box(x - l / 2, y - 1, 0, l, 2, .3, '#84959e', [.6, 0, 1, 0], .1) : m.box(x - 1, y - l / 2, 0, 2, l, .3, '#84959e', [.6, 0, 1, 0], .1); } }; seg(0, 0, W, 0); seg(0, D, W, D); seg(0, 0, 0, D); seg(W, 0, W, D); return m; });
   /* 区画の大きさ。地面に、線と数字だけで示す */
   const plot = (W, D) => memo(`~p${W},${D}`, () => { const m = new Mesh(), c = '#84959e', e = [.6, 0, 1, 0]; for (const [x, y, w, d] of [[0, -.8, W, 1.6], [0, D - .8, W, 1.6], [-.8, 0, 1.6, D], [W - .8, 0, 1.6, D]]) m.box(x, y, 0, w, d, .3, c, e, .1); return m; });
-  const tag = (row, w = 80) => memo(`tag${row},${w}`, () => new Mesh().cloth((u, v) => [(u - .5) * w, (v - .5) * w / 4, .3], 1, 1, '#697e8a', [0, 0, 1, 8], [0, (136 + row * 70) / 4096, .25, (200 + row * 70) / 4096]));
+  const tag = (row, w = 80, col = '#697e8a') => memo(`tag${row},${w},${col}`, () => new Mesh().cloth((u, v) => [(u - .5) * w, (v - .5) * w / 4, .3], 1, 1, col, [0, 0, 1, 8], [0, (136 + row * 70) / 4096, .25, (200 + row * 70) / 4096]));
   /* まだ見ていない店の目印。前の店に隠れないよう、上に浮かべる */
   const balloon = () => memo('balloon', () => new Mesh().tube([[0, 0, 0], [2, 0, 40], [0, 0, 84]], 1, '#f4f1e6', 'plastic', false, 5).lathe(0, 0, 0, [[0, 82], [4, 86], [12, 96], [22, 112], [27, 128], [26, 142], [18, 154], [8, 160], [0, 161]], '#ff6a13', [.3, 0, 1.1, 0]));
   /* 選んでいる物の置き場所。床の上の点線 */
@@ -577,13 +602,14 @@ const STALL = (() => {
 
   /* 1つの店を、置き場所(ox,oy)に組み立てる。o: roof 0..1 / night / lamp / sel / ty(文字の段) / view 'in'|'out' / at(品ごとの今の位置) */
   function shop(S, o = {}) {
-    const P = [], ox = o.x || 0, oy = o.y || 0, [W, D] = S.plot, v = Z.van(S), lit = o.lit ?? 1, cut = v && o.view === 'in', L = v && !cut ? lit * .88 : lit, roofA = o.roof ?? 1, add = (m, x = 0, y = 0, z = 0, a = 0, e = {}) => P.push({ m, x: xf(ox + x, oy + y, z, a), lit: L, ...e }), body = m => P.push({ m, x: v.left ? [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ox + v.x + v.w, 0, oy + v.y, 1] : xf(ox + v.x, oy + v.y), lit: L });
+    const P = [], ox = o.x || 0, oy = o.y || 0, v = Z.van(S), n = Z.tentOf(S), pick = o.sel === 'hull' ? 1 : 0, lit = o.lit ?? 1, cut = v && o.view === 'in', L = v && !cut ? lit * .88 : lit, roofA = o.roof ?? 1, add = (m, x = 0, y = 0, z = 0, a = 0, e = {}) => P.push({ m, x: xf(ox + x, oy + y, z, a), lit: L, ...e }), body = m => P.push({ m, x: v.left ? [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ox + v.x + v.w, 0, oy + v.y, 1] : xf(ox + v.x, oy + v.y), lit: L, hi: pick });
     S.items.forEach((p, i) => { const t = Z.T[p.t], r = Z.rect(p), c = o.at?.get(p) || { x: r.x + r.w / 2, y: r.y + r.d / 2, z: Z.baseZ(S, p), a: p.r ? 90 : 0, s: 1 }; if (t.wall && v && !cut && p.t !== 'hatch' && r.y > v.y + v.d - 20 && p.t === 'fan') return; if (p.t === 'hatch' && v && !cut) return;
       let a = c.a, flip = 0; if (t.wall && v) { if (p.r) a = v.left ? 90 : 270; else if (r.y > v.y + v.d / 2 && p.t !== 'hatch') flip = 180; a += flip; }
       const q = a * Math.PI / 180, s = c.s, hx = -t.w / 2 * s, hy = -t.d / 2 * s; add(item(p, S.color || 0), c.x + hx * Math.cos(q) - hy * Math.sin(q), c.y + hx * Math.sin(q) + hy * Math.cos(q), c.z, a, { lit, x: xf(ox + c.x + hx * Math.cos(q) - hy * Math.sin(q), oy + c.y + hx * Math.sin(q) + hy * Math.cos(q), c.z, a, s).map((n, j) => j === 5 && p.t === 'door' && cut && p.r && (v.left ? o.th > 0 : o.th < 0) ? n * .1 : n), hi: o.sel === i ? 1 : 0 });
       if (o.sel === i) add(ringMark(r.w, r.d), c.x - r.w / 2, c.y - r.d / 2, Z.baseZ(S, p) + .4, 0, { flat: 1 }); });
-    if (!v) { add(frame(W, D)); if (roofA > .01) { const lift = (1 - roofA) * 130; add(roof(W, D, S.color || 0), 0, 0, lift, 0, { a: Math.min(1, roofA * 1.6) }); if (S.name || o.ty) add(banner(W), 0, D + 6.5, lift, 0, { a: Math.min(1, roofA * 1.6), ty: o.ty || 0 }); if (lit > .02) add(bulb(W, D, 182), 0, 0, lift); } }
-    else { const h = S.items.filter(p => p.t === 'hatch' && !p.r).map(p => { const r = Z.rect(p); return [r.x - v.x, r.x - v.x + r.w, r.y > v.y + v.d / 2 ? 0 : 1]; }); body(chassis(v.w, v.d)); body(cabin(v.w, v.d, S.color || 0)); body(shell(v.w, v.d, S.color || 0, v.left ? h.map(([a, b, k]) => [v.w - b, v.w - a, k]) : h, cut ? ((v.left ? o.th > 0 : o.th < 0) ? 2 : 1) : 0));
+    if (pick && Z.hull(S)) { const h = Z.hull(S); add(ringMark(h.w, h.d), h.x, h.y, .4, 0, { flat: 1 }); }
+    if (!v && n) { const { w: W, d: D, x: nx, y: ny } = n; add(frame(W, D), nx, ny, 0, 0, { hi: pick }); if (roofA > .01) { const lift = (1 - roofA) * 130; add(roof(W, D, S.color || 0), nx, ny, lift, 0, { a: Math.min(1, roofA * 1.6) }); if (S.name || o.ty) add(banner(W), nx, ny + D + 6.5, lift, 0, { a: Math.min(1, roofA * 1.6), ty: o.ty || 0 }); if (lit > .02) add(bulb(W, D, 182), nx, ny, lift); } }
+    else if (v) { const h = S.items.filter(p => p.t === 'hatch' && !p.r).map(p => { const r = Z.rect(p); return [r.x - v.x, r.x - v.x + r.w, r.y > v.y + v.d / 2 ? 0 : 1]; }); body(chassis(v.w, v.d)); body(cabin(v.w, v.d, S.color || 0)); body(shell(v.w, v.d, S.color || 0, v.left ? h.map(([a, b, k]) => [v.w - b, v.w - a, k]) : h, cut ? ((v.left ? o.th > 0 : o.th < 0) ? 2 : 1) : 0));
       if (!cut) for (const [a, b, back] of h) add(awning(a, S.color || 0, b - a), back ? v.x + b : v.x + a, back ? v.y : v.y + v.d, FL + 174, back ? 180 : 0, { lit }); if (!cut && lit > .02) for (const [a, b, back] of h) add(beads(b - a), back ? v.x + b : v.x + a, back ? v.y : v.y + v.d, FL + 170, back ? 180 : 0, { lit: 1 }); if (!cut && (S.name || o.ty)) add(vsign(), v.bx + (v.bw - 170) / 2, v.y + v.d + .8, TOP - 3, 0, { ty: o.ty || 0, lit }); }
     return P;
   }
@@ -593,7 +619,7 @@ const STALL = (() => {
   function signs(list) { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 4096; g.scale(1, .5); list.slice(0, 64).forEach((s, i) => strip(g, i * 128, 128, 1024, s.name, s.color)); return c; }
   /* 作業場用：1段目に横幕、下にのぼり */
   const metre = v => `${v / 100}m`;
-  function sign1(S) { const c = document.createElement('canvas'); c.width = 1024; c.height = 4096; const g = c.getContext('2d'), nm = S.name || '店の名前', [, bg, fg] = Z.CLOTH[S.color || 0]; g.save(); g.scale(1, .5); strip(g, 0, 128, 1024, S.name, S.color); g.restore(); const x = 0, y = 409.6, w = 1024 * 45 / 165 * 1.6, h = 3276.8, l = [...nm.replace(/[\s　]/g, '')]; g.fillStyle = '#fbf8ef'; g.fillRect(x, y, w, h); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 58px ${FONT}`; S.plot.forEach((v, i) => g.fillText(metre(v), 128, 170 + i * 70)); g.fillStyle = bg; g.fillRect(x, y, w, h * .09); g.fillRect(x, y + h * .91, w, h * .09); const ky = 3276.8 / 165, kx = w / 44, f = Math.min(w * .72 / kx, h * .78 / l.length / ky); g.fillStyle = S.name ? '#0c2340' : '#7d8894'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 100px ${FONT}`; l.forEach((ch, i) => { g.save(); g.translate(x + w / 2, y + h / 2 + (i - (l.length - 1) / 2) * f * ky * 1.02); g.scale(f * kx / 100, f * ky / 100); if ('ー－-〜~（）()「」'.includes(ch)) g.rotate(Math.PI / 2); g.fillText(ch, 0, 0); g.restore(); }); return c; }
+  function sign1(S) { const c = document.createElement('canvas'); c.width = 1024; c.height = 4096; const g = c.getContext('2d'), nm = S.name || '店の名前', [, bg, fg] = Z.CLOTH[S.color || 0]; g.save(); g.scale(1, .5); strip(g, 0, 128, 1024, S.name, S.color); g.restore(); const x = 0, y = 409.6, w = 1024 * 45 / 165 * 1.6, h = 3276.8, l = [...nm.replace(/[\s　]/g, '')]; g.fillStyle = '#fbf8ef'; g.fillRect(x, y, w, h); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 58px ${FONT}`; [...S.plot, ...(S.shape === 'car' ? S.car : S.tent)].forEach((v, i) => g.fillText(metre(v), 128, 168 + i * 70)); g.fillStyle = bg; g.fillRect(x, y, w, h * .09); g.fillRect(x, y + h * .91, w, h * .09); const ky = 3276.8 / 165, kx = w / 44, f = Math.min(w * .72 / kx, h * .78 / l.length / ky); g.fillStyle = S.name ? '#0c2340' : '#7d8894'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 100px ${FONT}`; l.forEach((ch, i) => { g.save(); g.translate(x + w / 2, y + h / 2 + (i - (l.length - 1) / 2) * f * ky * 1.02); g.scale(f * kx / 100, f * ky / 100); if ('ー－-〜~（）()「」'.includes(ch)) g.rotate(Math.PI / 2); g.fillText(ch, 0, 0); g.restore(); }); return c; }
 
   /* 品の小さな絵 */
   const thumb = (R, t, px = 84, dpr = 2) => { const d = Z.T[t], m = item({ t, o: -1 }), r = Math.hypot(d.w, d.d, d.h) / 2, th = 32, ph = 28, q = [Math.sin(th * .01745) * Math.cos(ph * .01745), Math.cos(th * .01745) * Math.cos(ph * .01745), Math.sin(ph * .01745)], c = [d.w / 2, d.d / 2, d.h / 2]; return R.still({ parts: [{ m, x: xf() }], look: look(0), thin: .85, cam: { eye: c.map((v, i) => v + q[i] * r * 8), at: c, up: [0, 0, 1], fov: .262, near: 10 } }, px, px, dpr); };
@@ -609,7 +635,7 @@ const STALL = (() => {
   }
 
   /* 地面に描く物。区画の線と寸法 */
-  const base = S => { const [W, D] = S.plot, v = S.shape === 'car', e = { flat: 1, lit: 0 }; return [{ m: v ? dash(W, D) : plot(W, D), x: xf(), ...e }, { m: tag(0), x: xf(W / 2, D + 20), ...e }, { m: tag(1), x: xf(W + 28, D / 2), ...e }]; };
+  const base = S => { const [W, D] = S.plot, h = Z.hull(S), sl = Z.slack(S), e = { flat: 1, lit: 0 }, z = Math.round(Math.min(130, Math.max(80, Math.max(W, D) * .24))), side = (a, b, end, need, off) => end - b >= need ? b + off : a >= need ? a - off : null, /* 区画の数字と重なる時は反対側へ。どちらも狭ければ出さない */ ty = sl && side(h.y, h.y + h.d, D, z * .4, z * .2), tx = sl && side(h.x, h.x + h.w, W, z * .75, z * .36), own = sl && S.sized ? [...(ty == null ? [] : [{ m: tag(2, z, '#007fa8'), x: xf(h.x + h.w / 2, ty), ...e }]), ...(tx == null ? [] : [{ m: tag(3, z, '#007fa8'), x: xf(tx, h.y + h.d / 2), ...e }])] : []; return [...own, { m: sl || !h ? dash(W, D) : plot(W, D), x: xf(), ...e }, { m: tag(0, z), x: xf(W / 2, D + z / 4), ...e }, { m: tag(1, z), x: xf(W + z * .35, D / 2), ...e }]; };
   /* 1枚の絵。夜の店や、見本に使う */
   function photo(R, S, o = {}) {
     const w = o.w || 450, h = o.h || 450, n = o.night ?? 1, v = Z.van(S), [W, D] = S.plot, th = o.th ?? 26, b = v ? [v.x, v.y, 0, v.x + v.w, v.y + v.d + 60, 240] : [-8, -8, 0, W + 8, D + 24, o.roof === 0 ? 214 : 288]; R.setText(sign1(S));
@@ -634,17 +660,18 @@ const STALL = (() => {
 })();
 
 const $ = s => document.querySelector(s), esc = Z.esc, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
-const hash = new URLSearchParams(location.hash.slice(1)), COND = Z.decCond(hash.get('c')) || { ...Z.COND, need: [] }, KEY = 'shutten-draft:' + (hash.get('c') || '');
+const hash = new URLSearchParams(location.hash.slice(1)), COND = Z.decCond(hash.get('c')) || { ...Z.COND, need: [], free: 1 }, /* free=主催者の指定がない。区画も自分で選ぶ */ KEY = 'shutten-draft:' + (hash.get('c') || '');
 let S, sel = -1, cat = 't', side = 'in', past = [], next = [], toast = null, touched = false, busy = false, spun = false;
 /* 目の高さと向き、時刻(night)、屋根(roof)、灯り(lit)。どれも続けて変えられる */
 const HOME = { get th() { return S && S.shape === 'car' && side === 'in' ? S.left ? 24 : -24 : 30; }, ph: 40, night: 0, roof: 0, lit: 0 }, view = { ...HOME };
 const keep = { get() { try { return localStorage.getItem(KEY); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, v); } catch { } } };
 function start() { const S = Z.fresh(COND); S.items.push(Z.place(S, 'desk')); return S; }
-const shared = hash.get('s'); S = (shared && Z.decode(shared)) || Z.decode(keep.get() || '') || start(); touched = S.items.length > 1;
+const shared = hash.get('s'); S = (shared && Z.decode(shared)) || Z.decode(keep.get() || '') || start(); touched = S.items.length > 1; S.placed = 1;
+if (!COND.free) { const p = Z.plotOf(S, COND); if (String(p) !== String(S.plot) || !S.lot) Z.resize(S, () => { S.plot = p; S.lot = true; }); }
 
 const snap = () => JSON.stringify(S);
 /* 直前に何をしたかを言葉にする。取り消した時に、何が戻ったかを見せる */
-function deed(a, b) { a = JSON.parse(a); b = JSON.parse(b); const n = Z.ITEMS.map(t => [t, b.items.filter(p => p.t === t.id).length - a.items.filter(p => p.t === t.id).length]).filter(x => x[1]); if (a.shape !== b.shape) return b.shape === 'car' ? 'キッチンカーへの切り替え' : 'テントへの切り替え'; if (a.left !== b.left || a.faced !== b.faced) return '運転席の向き'; if (n.length) return `${n[0][0].n}を${n[0][1] > 0 ? '置いた' : '片づけた'}こと`; if (a.name !== b.name || a.color !== b.color) return 'お店の名前と色'; if (J(a.plot) !== J(b.plot) || J(a.car) !== J(b.car)) return '大きさの変更'; const c = b.items.filter((p, i) => J(p) !== J(a.items[i])); return c.length === 1 ? `${Z.T[c[0].t].n}の変更` : '並べ直し'; }
+function deed(a, b) { a = JSON.parse(a); b = JSON.parse(b); const n = Z.ITEMS.map(t => [t, b.items.filter(p => p.t === t.id).length - a.items.filter(p => p.t === t.id).length]).filter(x => x[1]); if (a.shape !== b.shape) return b.shape === 'car' ? 'キッチンカーへの切り替え' : 'テントへの切り替え'; if (a.left !== b.left || a.faced !== b.faced) return '運転席の向き'; if (n.length) return `${n[0][0].n}を${n[0][1] > 0 ? '置いた' : '片づけた'}こと`; if (a.name !== b.name || a.color !== b.color) return 'お店の名前と色'; if (J([a.plot, a.car, a.tent, a.sized, a.lot]) !== J([b.plot, b.car, b.tent, b.sized, b.lot])) return '大きさの変更'; if (J(a.at) !== J(b.at)) return b.shape === 'car' ? '車の移動' : 'テントの移動'; const c = b.items.filter((p, i) => J(p) !== J(a.items[i])); return c.length === 1 ? `${Z.T[c[0].t].n}の変更` : '並べ直し'; }
 const J = JSON.stringify; let tt = 0; function tell(t, btn, f) { toast = t ? { t, btn, f } : null; clearTimeout(tt); if (t) tt = setTimeout(() => { toast = null; paint(); }, 7000); }
 function save(before) { if (before !== snap()) { past.push(before); past = past.slice(-60); next = []; tell(); touched = true; keep.set(Z.encode(S)); } }
 function act(f) { const b = snap(); f(); save(b); paint(); }
@@ -667,7 +694,7 @@ function frame() {
   return STALL.aim(b, view.th, view.ph, a, 1 - 2 * (view.lit > 0 ? 34 : S.shape === 'car' ? 134 : 92) / h, -1 + 2 * (view.lit > .3 ? 16 : 26) / h, 1 - 24 / w);
 }
 function world() {
-  const [W, D] = S.plot, k = `${S.name}|${S.color}|${S.plot}`; if (k !== signKey) { signKey = k; R.setText(STALL.sign1(S)); }
+  const [W, D] = S.plot, k = `${S.name}|${S.color}|${S.plot}|${S.tent}|${S.car}|${S.shape}`; if (k !== signKey) { signKey = k; R.setText(STALL.sign1(S)); }
   cam = frame(); const P = STALL.shop(S, { th: view.th, roof: view.roof, lit: view.lit, view: inCar() ? 'in' : 'out', sel, at: pos });
   if (!inCar() && view.lit <= 0) P.push(...STALL.base(S));
   const f = flagAt(); if (f) P.push({ m: STALL.flag(), x: LIGHT.xf(f[0], f[1], 0, -view.th * .75), lit: view.lit });
@@ -694,30 +721,54 @@ const shown = t => t.c === cat && (!t.wall || S.shape === 'car'), cats = () => Z
 function paint() {
   sync(); draw(); const car = S.shape === 'car', night = view.lit > 0;
   document.querySelectorAll('[data-shape]').forEach(b => b.setAttribute('aria-pressed', b.dataset.shape === S.shape)); $('#side').hidden = !car; document.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', b.dataset.side === side));
-  $('#undo').disabled = !past.length; $('#face').hidden = !car || night || sel >= 0; $('#facet').className = S.faced ? '' : 'yet'; document.querySelectorAll('[data-face]').forEach(b => b.setAttribute('aria-pressed', S.faced && !!+b.dataset.face === !!S.left)); $('#view').textContent = view.ph > 60 ? '斜めから' : '真上から';
-  if (R) $('#say').textContent = night ? '' : sel >= 0 ? '指で好きな所へ動かせます' : !touched ? '当日持っていく物を、下から選んでください' : spun || view.ph > 60 ? '' : '何もない所をなぞると、お店が回ります';
-  const p = S.items[sel]; $('#tabs').hidden = $('#goods').hidden = $('#go').hidden = !!p || night; $('#edit').hidden = !p || night; $('#lit').hidden = !night; $('.top').hidden = night;
-  if (p) { const t = Z.T[p.t], r = Z.rect(p), q = Z.deskOf(S, p), lv = Z.level(S, p), v = Z.van(S), o = v && Z.within(S, p) ? v : { x: 0, y: 0 };
-    $('#edit').innerHTML = `<div><h2>${esc(t.n)}</h2><p>幅${t.w}×${t.wall ? `高さ${t.h}` : `奥行${t.d}`}cm。${t.wall ? '車の壁に沿って動きます' : `左から${Math.max(0, r.x - o.x)}、奥から${Math.max(0, r.y - o.y)}cm`}</p></div>${t.o ? `<div class="pick ${Z.blank(p) ? 'yet' : ''}"><b>${esc(t.q)}を選ぶ</b><div class="row">${t.o.map((o, i) => `<button class="chip" data-opt="${i}" aria-pressed="${p.o === i}">${esc(o)}</button>`).join('')}</div></div>` : ''}${q && Z.T[q.t].table && Z.fitsUnder(p, q) ? `<div class="row"><button class="chip" data-u="0" aria-pressed="${lv > 0}">台の上</button><button class="chip" data-u="1" aria-pressed="${lv < 0}">台の下</button></div>` : ''}<div class="row">${t.wall ? '' : '<button class="btn" data-do="turn">回す</button>'}<button class="btn" data-do="drop">片づける</button><button class="btn main grow" data-do="ok">${Z.blank(p) ? 'あとで選ぶ' : 'これでよい'}</button></div>`; }
+  $('#undo').disabled = !past.length; $('#face').hidden = night || sel !== -1; { const y = unset(); $('#face').classList.toggle('yet', y); $('#facet').innerHTML = own(); $('#sizeb').textContent = y ? '選ぶ' : '変える'; $('#sizeb').setAttribute('aria-label', y ? '大きさを選ぶ' : '大きさを変える'); } $('#view').textContent = view.ph > 60 ? '斜めから' : '真上から';
+  if (R) $('#say').textContent = night ? '' : sel >= 0 ? '指で好きな所へ動かせます' : !touched && sel === -1 ? '当日持っていく物を、下から選んでください' : sel === 'hull' ? (Z.slack(S) && Z.hull(S) ? `${car ? '車' : 'テント'}を、中の物ごと指で動かせます` : '') : !car && Z.slack(S) && !S.items.some(p => Z.where(S, p)) ? 'テントの外にも、指で動かして置けます' : spun || view.ph > 60 ? '' : '何もない所をなぞると、お店が回ります';
+  const p = S.items[sel], hp = sel === 'hull'; $('#tabs').hidden = $('#goods').hidden = $('#go').hidden = !!p || hp || night; $('#edit').hidden = !(p || hp) || night; $('#edit').classList.toggle('hull', hp); $('#lit').hidden = !night; $('.top').hidden = night;
+  if (p) { const t = Z.T[p.t], r = Z.rect(p), q = Z.deskOf(S, p), lv = Z.level(S, p), v = Z.van(S), sl = !car && Z.slack(S), io = Z.indoor(S, p), o = (v || sl) && io ? Z.hull(S) : { x: 0, y: 0 };
+    $('#edit').innerHTML = `<div><h2>${esc(t.n)}</h2><p>幅${t.w}×${t.wall ? `高さ${t.h}` : `奥行${t.d}`}cm。${t.wall ? '車の壁に沿って動きます' : `${sl ? io ? 'テントの' : 'テントの外。区画の' : ''}左から${Math.max(0, r.x - o.x)}、奥から${Math.max(0, r.y - o.y)}cm`}</p></div>${t.o ? `<div class="pick ${Z.blank(p) ? 'yet' : ''}"><b>${esc(t.q)}を選ぶ</b><div class="row">${t.o.map((o, i) => `<button class="chip" data-opt="${i}" aria-pressed="${p.o === i}">${esc(o)}</button>`).join('')}</div></div>` : ''}${q && Z.T[q.t].table && Z.fitsUnder(p, q) ? `<div class="row"><button class="chip" data-u="0" aria-pressed="${lv > 0}">台の上</button><button class="chip" data-u="1" aria-pressed="${lv < 0}">台の下</button></div>` : ''}<div class="row">${t.wall ? '' : '<button class="btn" data-do="turn">回す</button>'}<button class="btn" data-do="drop">片づける</button><button class="btn main grow" data-do="ok">${Z.blank(p) ? 'あとで選ぶ' : 'これでよい'}</button></div>`; }
+  else if (hp) panel();
   else if (!night) { if (!cats().some(([k]) => k === cat)) cat = 't'; $('#tabs').innerHTML = cats().map(([k, n]) => `<button role="tab" data-cat="${k}" aria-selected="${k === cat}">${n}</button>`).join('');
     const l = Z.ITEMS.filter(shown); if (car) l.sort((a, b) => (['work', 'sink', 'fridge', 'waste'].includes(b.id) ? 1 : 0) - (['work', 'sink', 'fridge', 'waste'].includes(a.id) ? 1 : 0));
     $('#goods').innerHTML = l.map(t => { const n = S.items.filter(q => q.t === t.id).length; return `<button data-add="${t.id}"><img alt="" ${pics[t.id] ? `src="${pics[t.id]}"` : `data-pic="${t.id}"`}><span>${esc(t.n)}</span>${n ? `<b aria-label="${n}個置いています">${n}</b>` : ''}</button>`; }).join(''); drawPics(); }
   /* 1つだけ知らせる。全部を一度に叱らない */
-  const w = p || !touched || night ? null : Z.check(S, COND)[0], f = $('#flag'); f.hidden = !w && !toast; f.classList.toggle('note', !!toast);
+  const w = p || !(touched || hp) || night ? null : hp ? Z.check(S, COND).find(x => ['size', 'over'].includes(x.k)) : Z.check(S, COND)[0], f = $('#flag'); f.querySelector('button').hidden = !toast && hp && w?.fix === 'size'; f.hidden = !w && !toast; f.classList.toggle('note', !!toast);
   if (toast) { f.querySelector('span').textContent = toast.t; const b = f.querySelector('button'); delete b.dataset.fix; b.textContent = toast.btn; } else
   if (w) { f.querySelector('span').textContent = w.t; const b = f.querySelector('button'); b.dataset.fix = w.fix; b.textContent = fixName(w); }
 }
-const fixName = w => w.fix === 'blank' ? '選ぶ' : ['gap', 'over'].includes(w.fix) ? '置き直す' : '持っていく';
+/* テントや車の大きさ。いつでも見えていて、いつでも変えられる */
+const unset = () => !S.sized || (S.shape === 'car' && !S.faced);
+const lotText = () => S.lot ? `区画 ${size2(S.plot)}${COND.free ? '' : '（主催者の指定）'}` : '区画の大きさは未記入', size2 = a => a.map(v => v / 100 + 'm').join(' × ');
+const own = () => { const car = S.shape === 'car', a = car ? !S.sized && !S.faced ? '車の大きさと向き' : !S.sized ? '車の大きさ' : !S.faced ? '運転席の向き' : `車 ${size2(S.car)}、運転席は${S.left ? '左' : '右'}` : !S.sized ? 'テントの大きさ' : S.tent[0] ? `テント ${size2(S.tent)}` : 'テントなし'; return `${a}${unset() ? 'を選んでください' : ''}<small>${lotText()}</small>`; };
+const USUAL = [[180, 180], [250, 250], [300, 300], [450, 300], [600, 300]];
+const picks = (id, v, on, lo, hi) => `<select class="fld" id="${id}">${on ? '' : '<option value="" selected disabled>選ぶ</option>'}${Array.from({ length: (hi - lo) / 10 + 1 }, (_, i) => lo + i * 10).map(x => `<option value="${x}" ${on && x === v ? 'selected' : ''}>${(x / 100).toFixed(1)}m</option>`).join('')}</select>`;
+function panel() {
+  const car = S.shape === 'car', e = $('#edit'), at = document.activeElement?.id, top = e.scrollTop, on = S.sized && S.tent[0] > 0;
+  e.innerHTML = `${car ? `<h2>車の大きさ</h2><div class="two"><label>長さ${picks('p-len', S.car[0], S.sized, 200, 1000)}</label><label>幅${picks('p-cw', S.car[1], S.sized, 120, 260)}</label></div><div><h3 id="fch">運転席の向き（お客さま側から見て）</h3><div class="kind" role="group" aria-labelledby="fch"><button data-face="1" aria-pressed="${S.faced && S.left}">左</button><button data-face="0" aria-pressed="${S.faced && !S.left}">右</button></div></div>`
+    : `<h2>テントの大きさ（幅 × 奥行）</h2><div class="row">${USUAL.map(u => `<button class="chip" data-tent="${u}" aria-pressed="${on && String(u) === String(S.tent)}">${u.map(v => v / 100).join('×')}m</button>`).join('')}<button class="chip" data-tent="0,0" aria-pressed="${S.sized && !on}">テントなし</button></div><div class="two"><label>幅${picks('p-tw', S.tent[0], on, 100, 1000)}</label><label>奥行${picks('p-td', S.tent[1], on, 100, 1000)}</label></div>${on && S.tent[0] !== S.tent[1] ? '<button class="btn" data-swap="1" style="justify-self:start">幅と奥行を入れ替える</button>' : ''}`}
+  ${COND.free ? `<div><h3>区画の大きさ（使ってよい敷地）</h3><div class="two"><label>幅${picks('p-lw', S.plot[0], S.lot, 100, 1000)}</label><label>奥行${picks('p-ld', S.plot[1], S.lot, 100, 1000)}</label></div></div>` : `<p>区画（使ってよい敷地）は${size2(S.plot)}。主催者の指定です。</p>`}
+  <div class="end"><button class="btn main grow" id="p-end">品物を置く</button></div>`;
+  e.scrollTop = top; if (at?.startsWith('p-')) document.getElementById(at)?.focus({ preventScroll: true });
+}
+let was = 'in';
+function openHull() { if (sel === 'hull') return; was = side; side = 'out'; sel = 'hull'; paint(); $('#edit').scrollTop = 0; if (view.ph < 60 && !busy) fly(400, { th: HOME.th }); }
+function closeHull() { sel = -1; side = was; paint(); if (view.ph < 60 && !busy) fly(400, { th: HOME.th }); }
+/* 大きさを変える。区画をまだ選んでいない間は、テントや車が入る大きさまで仮の区画を広げる */
+function setSize(f) { act(() => Z.resize(S, () => { f(); if (!S.lot) S.plot = Z.plotOf(S, COND).map((v, i) => Math.max(v, (S.shape === 'car' ? S.car : S.tent)[i])); })); if (Z.pulled) { tell(`${Z.pulled}個を、テントの中へ寄せました`, '取り消す', () => step(past, next, 'undo')); paint(); } }
+$('#sizeb').onclick = openHull;
+$('#edit').addEventListener('change', e => { const v = +e.target.value, k = { 'p-tw': () => { if (!S.tent[0]) S.tent = [v, v]; S.tent[0] = v; S.sized = true; }, 'p-td': () => { if (!S.tent[0]) S.tent = [v, v]; S.tent[1] = v; S.sized = true; }, 'p-len': () => { S.car[0] = v; S.sized = true; }, 'p-cw': () => { S.car[1] = v; S.sized = true; }, 'p-lw': () => { S.plot[0] = v; S.lot = true; }, 'p-ld': () => { S.plot[1] = v; S.lot = true; } }[e.target.id]; if (k && v) setSize(k); });
+const fixName = w => w.fix === 'size' ? '大きさを変える' : w.fix === 'blank' ? '選ぶ' : ['gap', 'over'].includes(w.fix) ? '置き直す' : '持っていく';
 let pt = 0; function drawPics() { clearTimeout(pt); const n = document.querySelector('[data-pic]'); if (!n) return; pt = setTimeout(() => { const t = n.dataset.pic; n.src = pic(t); n.removeAttribute('data-pic'); drawPics(); }, 0); }
 function tween(ms, f) { return new Promise(ok => { if (still) { f(1); draw(); return ok(); } const t0 = performance.now(); let done = false; const end = () => { if (!done) { done = true; f(1); draw(); ok(); } }; setTimeout(end, ms + 500); (function go() { if (done) return; const k = Math.min(1, (performance.now() - t0) / ms); f(k); draw(); k < 1 ? requestAnimationFrame(go) : end(); })(); }); }
 const ease = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, fly = (ms, to) => { const a = { ...view }; return tween(ms, k => { k = ease(k); for (const q in to) view[q] = a[q] + (to[q] - a[q]) * k; }); };
 
-function add(t) { const inn = S.shape === 'car' ? side === 'in' && !(Z.T[t].out && !Z.T[t].wall) : true; act(() => { S.placed = 1; S.items.push(Z.place(S, t, -1, inn)); }); const p = S.items.at(-1), c = pos.get(p); navigator.vibrate?.(12);
+function add(t) { const inn = S.shape === 'car' ? side === 'in' && !(Z.T[t].out && !Z.T[t].wall) : !Z.T[t].out; act(() => { S.placed = 1; S.items.push(Z.place(S, t, -1, inn)); }); const p = S.items.at(-1), c = pos.get(p); navigator.vibrate?.(12);
   if (S.shape === 'car' && !Z.T[t].wall && Z.within(S, p) !== (side === 'in')) { side = Z.within(S, p) ? 'in' : 'out'; }
   if (c && !still) { if (Z.T[t].wall) c.s = .6; else { c.z += 95; c.s = .8; } } if (Z.T[t].o) sel = S.items.length - 1; paint(); }
 $('#goods').onclick = e => { const b = e.target.closest('[data-add]'); if (b) add(b.dataset.add); };
 $('#tabs').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; paint(); $('#goods').scrollTop = 0; } };
-$('#edit').onclick = e => { const b = e.target.closest('button'), p = S.items[sel]; if (!b || !p) return;
+$('#edit').onclick = e => { const b = e.target.closest('button'), p = S.items[sel]; if (!b) return;
+  if (sel === 'hull') { const d = b.dataset; if (b.id === 'p-end') closeHull(); else if (d.tent) setSize(() => { S.tent = d.tent.split(',').map(Number); S.sized = true; }); else if (d.swap) setSize(() => S.tent.reverse()); else if (d.face) face(!!+d.face); return; }
+  if (!p) return;
   if (b.dataset.opt) act(() => p.o = p.o === +b.dataset.opt ? -1 : +b.dataset.opt);
   else if (b.dataset.u) act(() => { if (b.dataset.u === '1') p.u = 1; else delete p.u; });
   else if (b.dataset.do === 'turn') act(() => { const r = Z.rect(p); p.r = p.r ? 0 : 1; const q = Z.rect(p); p.x += (r.w - q.w) / 2; p.y += (r.d - q.d) / 2; Z.fit(S, p); });
@@ -726,14 +777,13 @@ $('#edit').onclick = e => { const b = e.target.closest('button'), p = S.items[se
 const sure = (h, t, no, ok) => new Promise(f => { const d = $('#sure'), b = d.querySelectorAll('button'); $('#sureh').textContent = h; $('#suret').textContent = t; b[0].textContent = no; b[1].textContent = ok; d.returnValue = ''; d.onclose = () => f(d.returnValue); d.showModal(); });
 const tidy = () => sure('全部の物を並べ直しますか', '今の置き場所は変わります。自分で動かす場合は、そのままにします。', '自分で動かす', '並べ直す');
 const suspect = f => { const l = S.items; return f === 'gap' ? l.findIndex(p => p.t === 'lp') : l.findIndex((p, i) => l.some((q, j) => j !== i && Z.clash(S, p, q))); };
-async function mend(f) { if (f === 'blank') { sel = S.items.findIndex(Z.blank); if (S.shape === 'car') side = Z.within(S, S.items[sel]) ? 'in' : 'out'; paint(); } else if (f === 'gap' || f === 'over') { const a = await tidy(); if (a === 'ok') act(() => Z.arrange(S)); else if (a === 'no') { sel = suspect(f); if (S.shape === 'car' && sel >= 0) side = Z.within(S, S.items[sel]) ? 'in' : 'out'; paint(); } } else add(f); }
+async function mend(f) { if (f === 'size') openHull(); else if (f === 'blank') { sel = S.items.findIndex(Z.blank); if (S.shape === 'car') side = Z.within(S, S.items[sel]) ? 'in' : 'out'; paint(); } else if (f === 'gap' || f === 'over') { const a = await tidy(); if (a === 'ok') act(() => Z.arrange(S)); else if (a === 'no') { if (sel === 'hull') side = was; sel = suspect(f); if (S.shape === 'car' && sel >= 0) side = Z.within(S, S.items[sel]) ? 'in' : 'out'; paint(); } } else add(f); }
 $('#flag').onclick = e => { if (e.target.tagName !== 'BUTTON') return; const f = e.target.dataset.fix; if (toast) toast.f(); else if (f) mend(f); };
-document.querySelectorAll('[data-shape]').forEach(b => b.onclick = async () => { if (b.dataset.shape === S.shape || busy) return; const car = b.dataset.shape === 'car', wl = !car && S.items.some(p => Z.T[p.t].wall); if (S.items.length > 1 && await sure(car ? 'キッチンカーに替えますか' : 'テントに替えますか', `置いた物は残りますが、置き場所は並べ直します。${wl ? '販売口など、車の壁の物は外れます。' : ''}`, '今のまま', '替える') !== 'ok') return; act(() => { S.shape = b.dataset.shape; S.plot = Z.plotOf(S, COND); sel = -1; side = 'in'; const only = S.items.length === 1 && ['desk', 'work'].includes(S.items[0].t); if (only) S.items = [{ t: S.shape === 'car' ? 'work' : 'desk', x: 0, y: 0, r: 0, o: -1 }]; delete S.placed; Z.arrange(S); S.placed = 1; pos = new Map(); Object.assign(view, HOME); }); });
+document.querySelectorAll('[data-shape]').forEach(b => b.onclick = async () => { if (b.dataset.shape === S.shape || busy) return; const car = b.dataset.shape === 'car', wl = !car && S.items.some(p => Z.T[p.t].wall); if (S.items.length > 1 && await sure(car ? 'キッチンカーに替えますか' : 'テントに替えますか', `置いた物は残りますが、置き場所は並べ直します。${wl ? '販売口など、車の壁の物は外れます。' : ''}`, '今のまま', '替える') !== 'ok') return; act(() => { S.shape = b.dataset.shape; if (!COND.free || !S.lot) S.plot = Z.plotOf(S, COND); S.at = null; S.sized = false; if (!S.tent[0]) S.tent = Z.usual(S.plot); sel = -1; side = 'in'; const only = S.items.length === 1 && ['desk', 'work'].includes(S.items[0].t); if (only) S.items = [{ t: S.shape === 'car' ? 'work' : 'desk', x: 0, y: 0, r: 0, o: -1 }]; delete S.placed; Z.arrange(S); S.placed = 1; pos = new Map(); Object.assign(view, HOME); }); });
 document.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { side = b.dataset.side; sel = -1; paint(); if (view.ph < 60) fly(500, { th: HOME.th, ph: HOME.ph }); });
-document.querySelectorAll('[data-face]').forEach(b => b.onclick = () => { if (!busy) face(!!+b.dataset.face); });
-function face(left) { act(() => { S.faced = true; sel = -1; if (left !== !!S.left) Z.turn(S); }); if (view.ph < 60) fly(500, { th: HOME.th }); }
+function face(left) { act(() => { S.faced = true; if (left !== !!S.left) Z.turn(S); }); if (view.ph < 60) fly(500, { th: HOME.th }); }
 /* 取り消すのは1つ前だけ。何を取り消したかを出し、すぐやり直せるようにする */
-function step(from, to, word) { if (!from.length) return; const a = snap(), b = from.pop(); to.push(a); S = JSON.parse(b); sel = -1; keep.set(Z.encode(S)); const w = word === 'undo' ? deed(b, a) : deed(a, b); tell(word === 'undo' ? `${w}を取り消しました` : `${w}をやり直しました`, word === 'undo' ? 'やり直す' : '取り消す', () => word === 'undo' ? step(next, past, 'redo') : step(past, next, 'undo')); if (S.shape === 'car' && view.ph < 60) fly(300, { th: HOME.th }); paint(); }
+function step(from, to, word) { if (!from.length) return; const a = snap(), b = from.pop(); to.push(a); S = JSON.parse(b); if (sel !== 'hull') sel = -1; keep.set(Z.encode(S)); const w = word === 'undo' ? deed(b, a) : deed(a, b); tell(word === 'undo' ? `${w}を取り消しました` : `${w}をやり直しました`, word === 'undo' ? 'やり直す' : '取り消す', () => word === 'undo' ? step(next, past, 'redo') : step(past, next, 'undo')); if (S.shape === 'car' && view.ph < 60) fly(300, { th: HOME.th }); paint(); }
 $('#undo').onclick = () => step(past, next, 'undo');
 $('#view').onclick = async () => { if (busy) return; busy = true; await fly(650, view.ph > 60 ? { th: HOME.th, ph: HOME.ph } : { th: 0, ph: 90 }); busy = false; paint(); };
 
@@ -742,16 +792,21 @@ let drag = null;
 const ray = e => { const b = cv.getBoundingClientRect(), X = ((e.clientX - b.left) / b.width * 2 - 1), Y = 1 - (e.clientY - b.top) / b.height * 2 - cam.shift, d = LIGHT.nrm(cam.dir.map((v, i) => -v + cam.right[i] * X * cam.tan * cam.a + cam.upv[i] * Y * cam.tan)); return [cam.eye, d]; };
 const at = (e, z) => { const [o, d] = ray(e), k = (z - o[2]) / d[2]; return [o[0] + d[0] * k, o[1] + d[1] * k]; };
 const boxHit = ([o, d], a, b) => { let n = -1e9, f = 1e9; for (let i = 0; i < 3; i++) { const p = (a[i] - o[i]) / d[i], q = (b[i] - o[i]) / d[i]; n = Math.max(n, Math.min(p, q)); f = Math.min(f, Math.max(p, q)); } return n <= f && f > 0 ? n : Infinity; };
-function pickAt(e) { const r = ray(e); let best = Infinity, hit = -1; for (const pad of [0, 9]) { S.items.forEach((p, i) => { const q = Z.rect(p), t = Z.T[p.t], z = Z.baseZ(S, p); if (t.wall && inCar() === false && S.shape !== 'car') return; const k = boxHit(r, [q.x - pad, q.y - pad, z], [q.x + q.w + pad, q.y + q.d + pad, z + t.h + pad]) + (t.table ? 2 : 0); if (k < best) { best = k; hit = i; } }); if (hit >= 0) break; } const f = flagAt(); if (f && hit < 0 && boxHit(r, [f[0] - 12, f[1] - 14, 0], [f[0] + 54, f[1] + 14, 230]) < 1e9) return 'flag'; return hit; }
+function pickAt(e) { const r = ray(e); let best = Infinity, hit = -1; for (const pad of [0, 9]) { S.items.forEach((p, i) => { const q = Z.rect(p), t = Z.T[p.t], z = Z.baseZ(S, p); if (t.wall && inCar() === false && S.shape !== 'car') return; const k = boxHit(r, [q.x - pad, q.y - pad, z], [q.x + q.w + pad, q.y + q.d + pad, z + t.h + pad]) + (t.table ? 2 : 0); if (k < best) { best = k; hit = i; } }); if (hit >= 0) break; } if (sel === 'hull' && hullHit(r, 1)) return 'hull'; const f = flagAt(); if (f && hit < 0 && boxHit(r, [f[0] - 12, f[1] - 14, 0], [f[0] + 54, f[1] + 14, 230]) < 1e9) return 'flag'; return hit < 0 && hullHit(r) ? 'hull' : hit; }
+/* 柱か車体に触れたか。wide=選んでいる間は、床のどこでもよい */
+function hullHit(r, wide) { const h = Z.hull(S); if (!h) return false; const b = (x0, y0, z0, x1, y1, z1) => boxHit(r, [x0, y0, z0], [x1, y1, z1]) < 1e9; if (S.shape === 'car') return inCar() ? b(h.left ? h.x : h.bx + h.bw, h.y, 20, h.left ? h.bx : h.x + h.w, h.y + h.d, 220) : b(h.x, h.y, 0, h.x + h.w, h.y + h.d, 246); return (wide && b(h.x, h.y, -1, h.x + h.w, h.y + h.d, 1)) || [[h.x, h.y], [h.x + h.w, h.y], [h.x, h.y + h.d], [h.x + h.w, h.y + h.d]].some(([x, y]) => b(x - 9, y - 9, 0, x + 9, y + 9, 212)); }
+function pickItem(e) { const s = sel; sel = -1; const h = pickAt(e); sel = s; return typeof h === 'number' ? h : -1; }
 cv.addEventListener('pointerdown', e => { if (busy || !cam) return; if (view.lit > 0) { drag = { spin: e.clientX, y: e.clientY, th: view.th, ph: view.ph, sel: -1 }; cv.setPointerCapture(e.pointerId); return; } const h = pickAt(e); if (h === 'flag') { drag = { name: 1 }; return; } cv.setPointerCapture(e.pointerId);
+  if (h === 'hull' && sel === 'hull' && Z.slack(S)) { const k = Z.hull(S); drag = { hull: 1, o: at(e, 0), from: [k.x, k.y], b: snap(), px: [e.clientX, e.clientY], was: S.items.map(p => ({ ...p })), item: pickItem(e) }; return; }
   if (h >= 0) { sel = h; const p = S.items[h], z = Z.baseZ(S, p) + (Z.T[p.t].wall ? 40 : 0); drag = { p, z, o: at(e, z), b: snap(), from: [p.x, p.y], px: [e.clientX, e.clientY], on: Z.T[p.t].table || Z.T[p.t].host ? S.items.filter(q => Z.carries(S, q) === p).map(q => [q, q.x - p.x, q.y - p.y]) : [] }; paint(); }
-  else drag = { spin: e.clientX, y: e.clientY, th: view.th, ph: view.ph, sel }; });
+  else drag = { spin: e.clientX, y: e.clientY, th: view.th, ph: view.ph, sel, tap: h === 'hull', item: h === 'hull' && sel === 'hull' ? pickItem(e) : -1 }; });
 cv.addEventListener('pointermove', e => { if (!drag) return;
+  if (drag.hull) { if (!drag.moved && Math.hypot(e.clientX - drag.px[0], e.clientY - drag.px[1]) < 5) return; drag.moved = 1; const [x, y] = at(e, 0); S.items.forEach((p, i) => Object.assign(p, { x: drag.was[i].x, y: drag.was[i].y, r: drag.was[i].r })); Z.shift(S, drag.from[0], drag.from[1]); Z.shift(S, drag.from[0] + x - drag.o[0], drag.from[1] + y - drag.o[1]); for (const p of S.items) { const c = pos.get(p), g = goal(p); if (c) { c.x = g.x; c.y = g.y; } } draw(); return; }
   if (drag.p) { if (!drag.moved && Math.hypot(e.clientX - drag.px[0], e.clientY - drag.px[1]) < 5) return; drag.moved = 1; const [x, y] = at(e, drag.z), p = drag.p; p.x = drag.from[0] + x - drag.o[0]; p.y = drag.from[1] + y - drag.o[1]; Z.fit(S, p); for (const [q, dx, dy] of drag.on) { q.x = p.x + dx; q.y = p.y + dy; Z.fit(S, q); } draw(); }
   else if (drag.spin != null) { const d = e.clientX - drag.spin, u = e.clientY - drag.y; if (Math.hypot(d, u) > 6) drag.moved = 1; if (Math.abs(d) > 40 && !spun) { spun = true; $('#say').textContent = ''; } if (view.ph < 75) { view.th = Math.max(-62, Math.min(62, drag.th - d * .28)); view.ph = Math.max(view.lit > 0 ? 12 : 24, Math.min(68, drag.ph + u * .16)); draw(); } } });
-const up = () => { if (!drag) return; const d = drag; drag = null; if (d.name) return naming(); if (d.p) { save(d.b); paint(); } else if (!d.moved && d.sel >= 0) { sel = -1; paint(); } };
+const up = () => { if (!drag) return; const d = drag; drag = null; if (d.name) return naming(); if (d.hull) { if (d.moved) save(d.b); else if (d.item >= 0) { side = was; sel = d.item; } paint(); return; } if (d.p) { save(d.b); paint(); } else if (!d.moved && d.item >= 0) { side = was; sel = d.item; paint(); } else if (!d.moved && d.tap) openHull(); else if (!d.moved && d.sel === 'hull') closeHull(); else if (!d.moved && d.sel >= 0) { sel = -1; paint(); } };
 cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-document.addEventListener('keydown', e => { const p = S.items[sel], m = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (p && m && !document.querySelector('dialog[open]')) { e.preventDefault(); act(() => { p.x += m[0]; p.y += m[1]; Z.fit(S, p); }); } else if (e.key === 'Escape' && p) { sel = -1; paint(); } });
+document.addEventListener('keydown', e => { const p = S.items[sel], m = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (p && m && !document.querySelector('dialog[open]')) { e.preventDefault(); act(() => { p.x += m[0]; p.y += m[1]; Z.fit(S, p); }); } else if (sel === 'hull' && m && !document.querySelector('dialog[open]') && !/SELECT|INPUT/.test(e.target.tagName)) { e.preventDefault(); act(() => { const h = Z.hull(S); if (h && Z.slack(S)) Z.shift(S, h.x + m[0], h.y + m[1]); }); } else if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { if (p) { sel = -1; paint(); } else if (sel === 'hull') closeHull(); } });
 
 let after = null;
 function naming(f) { after = f || null; $('#nm').value = S.name; $('#cl').innerHTML = Z.CLOTH.map(([n, c], i) => `<label style="background:${c}"><input type="radio" name="cl" value="${i}" aria-label="${n}" ${i === S.color ? 'checked' : ''}></label>`).join(''); $('#ask').returnValue = ''; $('#ask').showModal(); }
@@ -761,23 +816,21 @@ $('#ask').addEventListener('close', () => { const f = after; after = null; if ($
 $('#make').onclick = () => S.name ? finish() : naming(finish);
 async function finish() { if (busy) return; busy = true; sel = -1; side = 'in'; paint(); $('#flag').hidden = true; $('#say').textContent = ''; await fly(850, { th: 0, ph: 90 }); busy = false; result(); $('#done').hidden = false; $('#app').inert = true; $('#done').scrollTop = 0; $('#done h1').focus({ preventScroll: true }); }
 const url = () => location.href.split('#')[0] + '#' + (hash.get('c') ? `c=${hash.get('c')}&` : '') + 's=' + Z.encode(S);
-const m1 = v => v / 100, opts = (l, v) => [...new Set([...l, v])].sort((a, b) => a - b).map(x => `<option value="${x}" ${x === v ? 'selected' : ''}>${m1(x)}m</option>`).join('');
 function result() {
-  const w = Z.check(S, COND), car = S.shape === 'car';
+  const w = Z.check(S, COND), y = unset(), car = S.shape === 'car';
   $('#done').innerHTML = `<button class="back" id="back">お店の組み立てに戻る</button><div class="paper">${Z.sheet(S, { event: COND.name })}</div>
   <section class="send"><div class="hd"><h1 tabindex="-1">この図を送る</h1><button class="more" id="more">図面の全体を見る</button></div>
   ${w.length ? `<div class="warn">送る前に見てください<ul>${w.map(x => `<li>${esc(x.t)} <button data-fix="${x.fix}">${fixName(x)}</button></li>`).join('')}</ul></div>` : ''}
-  ${car ? `<div class="sz"><label>車の長さ<select class="fld" id="len">${S.sized ? '' : '<option selected disabled>選ぶ</option>'}${opts([300, 340, 400, 440, 480, 540, 600], S.sized ? S.car[0] : 0).replace('<option value="0" selected>0m</option>', '')}</select></label><label>車の幅<select class="fld" id="cw">${opts([150, 170, 180, 190, 200, 220], S.car[1])}</select></label></div><label>運転席の向き（お客さま側から見て）<select class="fld" id="fc">${S.faced ? '' : '<option selected disabled>選ぶ</option>'}<option value="1" ${S.faced && S.left ? 'selected' : ''}>左</option><option value="0" ${S.faced && !S.left ? 'selected' : ''}>右</option></select></label>` : `<div class="sz"><label>テントの幅<select class="fld" id="pw">${opts([180, 200, 250, 300, 360, 450, 600], S.plot[0])}</select></label><label>テントの奥行<select class="fld" id="pd">${opts([180, 200, 250, 300, 360, 450], S.plot[1])}</select></label></div>`}
+  <div class="own ${y ? 'yet' : ''}"><span>${own()}</span><button class="btn" id="own">${y ? '選ぶ' : '変える'}</button></div>
   <label class="chk"><input type="checkbox" id="same"><span>当日のお店と、だいたい同じです</span></label>
   <button class="btn main" id="copy" disabled>リンクをコピーする</button><div id="msg" role="status"></div>
   <div class="row"><button class="btn grow" id="img" disabled>画像にする</button>${navigator.share ? '<button class="btn grow" id="share" disabled>ほかのアプリで送る</button>' : ''}</div>
   <p class="small">図はリンクの中に入ります。このページから、店の情報がどこかへ送られることはありません。${COND.limit ? `<br><b>締め切り：${esc(COND.limit)}</b>` : ''}</p></section>`;
   $('#more').onclick = () => { $('.paper').classList.toggle('full'); $('#more').textContent = $('.paper').classList.contains('full') ? '図面を小さくする' : '図面の全体を見る'; $('#done').scrollTop = 0; };
   $('#back').onclick = async () => { $('#done').hidden = true; $('#app').inert = false; await fly(550, HOME); paint(); };
-  $('#done').querySelectorAll('[data-fix]').forEach(b => b.onclick = async () => { const f = b.dataset.fix, back = () => { $('#done').hidden = true; $('#app').inert = false; fly(550, HOME).then(paint); }; if (f === 'blank') { back(); mend(f); return; } if (f === 'gap' || f === 'over') { const a = await tidy(); if (a === 'ok') act(() => Z.arrange(S)); else { if (a === 'no') { back(); sel = suspect(f); paint(); } return; } } else act(() => S.items.push(Z.place(S, f))); result(); });
-  const can = () => { for (const i of ['copy', 'img', 'share']) if ($('#' + i)) $('#' + i).disabled = !$('#same').checked || (car && !(S.sized && S.faced)); }; $('#same').onchange = () => { can(); $('#msg').textContent = $('#same').checked && car && !S.sized ? '車の長さを選んでください。' : $('#same').checked && car && !S.faced ? '運転席の向きを選んでください。' : ''; };
-  const size = (id, f) => { const n = $('#' + id); if (n) n.onchange = () => { act(() => Z.resize(S, () => f(+n.value))); result(); }; };
-  size('pw', v => S.plot[0] = v); size('pd', v => S.plot[1] = v); size('len', v => { S.car[0] = v; S.sized = true; }); size('cw', v => { S.car[1] = v; }); if ($('#fc')) $('#fc').onchange = () => { face($('#fc').value === '1'); result(); };
+  $('#done').querySelectorAll('[data-fix]').forEach(b => b.onclick = async () => { const f = b.dataset.fix, back = () => { $('#done').hidden = true; $('#app').inert = false; fly(550, HOME).then(paint); }; if (f === 'blank') { back(); mend(f); return; } if (f === 'size') { $('#own').click(); return; } if (f === 'gap' || f === 'over') { const a = await tidy(); if (a === 'ok') act(() => Z.arrange(S)); else { if (a === 'no') { back(); sel = suspect(f); paint(); } return; } } else act(() => S.items.push(Z.place(S, f))); result(); });
+  const can = () => { for (const i of ['copy', 'img', 'share']) if ($('#' + i)) $('#' + i).disabled = !$('#same').checked || unset(); }; $('#same').onchange = () => { can(); $('#msg').textContent = $('#same').checked && unset() ? '先に、上の「選ぶ」から大きさを決めてください。' : ''; };
+  $('#own').onclick = () => { $('#done').hidden = true; $('#app').inert = false; fly(550, HOME).then(openHull); };
   $('#copy').onclick = async () => { const u = url(); try { await navigator.clipboard.writeText(u); await lights(); } catch { $('#msg').innerHTML = '<label>下の文字を全部コピーして、申込フォームに貼ってください<input class="fld" readonly></label>'; const f = $('#msg input'); f.value = u; f.focus(); f.select(); } };
   $('#img').onclick = async () => { const b = await png(), u = URL.createObjectURL(b); $('#pic img').src = u; $('#pic a').href = u; $('#pic').showModal(); };
   if ($('#share')) $('#share').onclick = () => navigator.share({ title: `${S.name}の出店図`, url: url() }).catch(() => { });
