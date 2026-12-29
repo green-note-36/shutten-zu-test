@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';img-src blob: data:;base-uri 'none';form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>出店図をつくる｜出店図便</title>
+<style>
+:root{--tarp:#007fa8;--ink:#293943;--main:#245365;--edge:#b5c3ca;--sub:#51626a;--line:#d5dee2;--cone:#c43d35;--yel:#ffd95e;--bg:#eff2f4}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{font:16px/1.6 "Hiragino Sans","BIZ UDPGothic","Yu Gothic UI",sans-serif;color:var(--ink);background:var(--bg);overflow:hidden}
+button,input,select{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px;box-shadow:0 0 0 6px var(--ink)}
+[hidden]{display:none!important}
+.app{height:100dvh;display:grid;grid-template-rows:minmax(0,1fr) auto}
+
+.top{position:absolute;z-index:2;left:0;right:0;top:0;display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;padding:10px 12px 0;pointer-events:none}.top button{pointer-events:auto}
+.kind{display:flex;background:#fff;border:1.5px solid var(--edge);border-radius:6px;padding:2px}.kind.side{margin-right:auto}
+.kind button{min-height:40px;padding:0 10px;white-space:nowrap;border-radius:4px;font-weight:700}
+.kind button[aria-pressed=true]{background:var(--main);color:#fff}
+.top .push{margin-left:auto}
+.tool{min-height:44px;min-width:44px;padding:0 5px;white-space:nowrap;font-size:15px;font-weight:700;border-radius:6px;background:#fff;border:1.5px solid var(--edge);padding:0 12px}
+
+.stage{position:relative;min-height:0;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;overflow:hidden}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.say:empty{display:none}.say{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 24px);padding:1px 12px;border-radius:5px;background:var(--bg);top:60px;text-align:center;font-weight:700;color:var(--sub);pointer-events:none;font-size:15px;line-height:1.5}.app:has(#side:not([hidden])) .say{top:114px}
+.flag{position:absolute;left:12px;bottom:8px;display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--cone);border-left-width:8px;font-weight:700;padding:4px 4px 4px 12px;border-radius:6px;max-width:calc(100% - 24px);line-height:1.4}.flag.note{border-color:var(--ink)}
+.flag button{background:var(--main);color:#fff;min-height:44px;padding:0 14px;border-radius:4px;white-space:nowrap}
+
+.box{background:#fafbfc;border-top:1.5px solid var(--edge);padding:0 0 env(safe-area-inset-bottom);display:grid}
+.tabs{display:flex;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:1 0 auto;min-height:46px;padding:0 10px;font-weight:700;color:var(--sub);border-bottom:4px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-color:var(--tarp)}
+.goods{height:184px;overflow:auto;display:grid;grid-template-columns:repeat(4,1fr);align-content:start;padding:4px 6px}
+.goods button{position:relative;display:grid;justify-items:center;padding:4px 0 6px;font-size:12.5px;line-height:1.25;border-radius:8px;min-height:86px}
+.goods button:active{background:#edf6fa}
+.goods img{width:62px;height:62px;display:block}.goods img:not([src]){visibility:hidden}
+.goods b{position:absolute;top:2px;right:8px;min-width:22px;height:22px;border-radius:11px;background:#d9e8ee;color:var(--main);font-size:13px;line-height:22px;padding:0 5px}
+.pick b{display:block;margin-bottom:6px}.pick.yet b{background:var(--yel);justify-self:start;display:inline-block;padding:2px 10px;border-radius:4px}
+.lit{padding:20px 16px 22px;display:grid;align-content:start;gap:12px}.lit h2{margin:0;font-size:26px;outline:0;box-shadow:none}.lit p{margin:0}
+.edit{min-height:293px;max-height:min(48dvh,360px);overflow:auto;padding:14px 16px;display:grid;align-content:start;gap:12px}
+.edit h2{margin:0;font-size:20px;line-height:1.3}
+.edit p{margin:0;color:var(--sub);font-size:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.edit .row{gap:6px}.chip{min-height:44px;padding:0 11px;border:2px solid var(--line);border-radius:6px;font-weight:700;font-size:15px}
+.chip[aria-pressed=true]{border-color:var(--ink);background:var(--yel)}
+.btn{min-height:50px;border-radius:8px;font-weight:700;padding:0 13px;border:1.5px solid var(--edge);background:#fff;white-space:nowrap}
+.btn:disabled{background:#dfe6ec;border-color:#dfe6ec;color:#5b6c7d;cursor:default}
+.main{background:var(--main);border-color:var(--main);color:#fff}
+.go{padding:8px 12px 12px;display:flex;gap:8px}.go .btn{min-height:54px}.go .main{flex:1;font-size:18px}.go #undo{font-size:15px;border-width:1.5px}
+.face{display:flex;align-items:center;gap:10px;padding:8px 12px;border-bottom:1px solid var(--line);font-weight:700;font-size:15px;line-height:1.35}.face>span{flex:1}.face small{display:block;font-size:13px;font-weight:400;color:var(--sub)}.face.yet{background:#fff6d2}.face .btn{min-height:44px;font-size:15px}.face.yet .btn{background:var(--yel);border-color:var(--ink)}
+.hull{gap:14px;align-content:start}.hull h2{font-size:18px}.hull h3{margin:0 0 6px;font-size:15px}.hull .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hull label{font-weight:700;font-size:14px;display:grid;gap:2px}.hull .fld{min-height:46px;border-width:1.5px}.hull .kind{width:max-content}.hull .kind button{min-width:64px}.hull .end{position:sticky;bottom:-14px;margin:0 -16px -14px;padding:10px 16px 14px;background:#fafbfc;border-top:1px solid var(--line);display:flex}
+.grow{flex:1}
+
+.own{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid var(--edge);border-radius:6px;padding:8px 8px 8px 12px;font-weight:700;line-height:1.4}.own small{display:block;font-weight:400;color:var(--sub);font-size:14px}.own.yet{background:#fff6d2;border-color:var(--ink)}
+.done{background:#dde5e8;position:fixed;inset:0;overflow:auto;padding:14px 14px 40px;display:grid;grid-auto-rows:max-content;justify-items:center;align-content:start;gap:16px;z-index:5}
+.paper{background:#fff;width:min(100%,430px);border:1.5px solid var(--ink);animation:put .45s cubic-bezier(.2,.9,.3,1)}
+.more{display:none}.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}.paper svg{display:block;width:100%;height:auto}
+@keyframes put{from{transform:translateY(26px) rotate(1.6deg);opacity:0}}
+.send{background:#fff;border:1.5px solid var(--ink);border-radius:6px;padding:18px;width:min(100%,430px);display:grid;align-content:start;gap:14px}
+.send h1{outline:0;box-shadow:none;margin:0;font-size:22px;line-height:1.35}
+.send p{margin:0}
+.send label{font-weight:700;display:grid;gap:4px}
+.send .chk{display:flex;gap:12px;align-items:center;min-height:48px;cursor:pointer}
+.chk input{width:26px;height:26px;accent-color:var(--tarp);flex:none;margin:0}
+.fld{min-height:50px;border:2px solid var(--ink);border-radius:6px;padding:0 12px;background:#fff;width:100%;font-size:16px}
+.sz{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.warn{background:#fbe9e7;border-left:8px solid var(--cone);padding:10px 12px;font-weight:700}
+.warn ul{margin:4px 0 0;padding:0;list-style:none;font-weight:400;display:grid;gap:6px}.warn li{display:flex;justify-content:space-between;align-items:center;gap:10px}.warn button{background:var(--main);color:#fff;font-weight:700;min-height:44px;padding:0 12px;border-radius:4px;white-space:nowrap}
+.ok{background:#edf6fa;border-left:8px solid var(--tarp);padding:10px 12px;font-weight:700}
+.small{font-size:14px;color:var(--sub)}
+.back{justify-self:start;font-weight:700;min-height:44px}
+dialog{border:1.5px solid var(--ink);border-radius:6px;padding:20px;width:min(92vw,440px);color:var(--ink)}
+dialog::backdrop{background:#23323ea8}
+.cloth{border:0;padding:0;margin:14px 0 0}.cloth legend{font-weight:700;padding:0 0 6px}.cloth div{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}.cloth label{height:46px;border-radius:6px;border:2px solid var(--line);cursor:pointer}.cloth input{opacity:0;position:absolute}.cloth label:has(:checked){border:4px solid var(--ink)}.cloth label:has(:focus-visible){outline:3px solid var(--tarp);outline-offset:2px}
+dialog h2{margin:0 0 12px;font-size:20px}
+dialog img{width:100%;border:1px solid var(--line);display:block;margin-bottom:12px}
+@media(max-width:899px){.paper{position:relative;height:0;padding-top:71%;overflow:hidden}.paper svg{position:absolute;top:0;left:0;margin-top:-15.5%}.more{display:block;font-size:14px;font-weight:700;min-height:44px;text-decoration:underline;text-underline-offset:4px}.paper.full{height:auto;padding:0}.paper.full svg{position:static;margin:0}}
+@media(min-width:900px){
+ .app{grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:minmax(0,1fr)}.box{border-top:0;border-left:1.5px solid var(--edge)}
+ .top{padding:16px 20px 0}.stage{grid-column:1}
+ .box{grid-column:2;grid-row:1;border-radius:0;align-content:start;grid-template-rows:auto auto minmax(0,1fr) auto;padding:14px 8px 10px}.face{grid-row:1}.tabs{grid-row:2}.goods{grid-row:3}.go{grid-row:4}.edit,.lit{grid-row:1/5}
+ .goods{height:auto;grid-template-columns:repeat(3,1fr)}.goods img{width:88px;height:88px}.goods button{font-size:14px;min-height:112px}
+ .edit{height:auto;max-height:none}.say{font-size:15px;top:64px}.app:has(#side:not([hidden])) .say{top:128px}
+ .done{grid-template-columns:minmax(0,520px) 430px;justify-content:center;gap:16px 32px;padding-top:24px}.back{grid-column:1/3}.paper{width:100%}
+}
+@media(max-height:640px) and (max-width:899px){.goods{height:96px}.edit{min-height:0;height:217px;overflow:auto}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.pick.nag{animation:nag .45s}@keyframes nag{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}#sure.todo #suret{white-space:pre-line;font-weight:700;line-height:1.9}#edit .btn:disabled{background:#e3e9ec;border-color:#c3ced3;box-shadow:none;color:#51626a}@media(prefers-reduced-motion:reduce){.pick.nag{animation:none;outline:3px solid #c43d35}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <main class="stage" id="stage"><canvas id="cv" aria-label="お店の模型"></canvas>
+    <header class="top">
+      <div class="kind" role="group" aria-label="お店の形"><button data-shape="tent">テント</button><button data-shape="car">キッチンカー</button></div>
+      <button class="tool push" id="view">真上から</button>
+      <div class="kind side" id="side" role="group" aria-label="見る所"><button data-side="in">車の中</button><button data-side="out">車の外</button></div>
+    </header>
+    <div class="say" id="say" aria-live="polite"></div><div class="flag" id="flag" hidden><span></span><button></button></div></main>
+  <section class="box">
+    <div class="face" id="face" hidden><span id="facet"></span><button class="btn" id="sizeb"></button></div>
+    <div class="tabs" id="tabs" role="tablist"></div><div class="goods" id="goods"></div>
+    <div class="edit" id="edit" hidden></div>
+    <div class="go" id="go"><button class="btn" id="undo">1つ取り消す</button><button class="btn main" id="make">図面にする</button></div>
+    <div class="lit" id="lit" hidden><h2 tabindex="-1">コピーしました</h2><p>申込フォームの「出店図」の欄に貼ってください。</p><div class="row"><button class="btn main grow" id="again">もう一度コピー</button><button class="btn" id="paper">図面に戻る</button></div></div>
+  </section>
+</div>
+<div class="done" id="done" hidden></div>
+<dialog id="ask"><form method="dialog"><h2><label for="nm">お店の名前</label></h2><input class="fld" id="nm" maxlength="40" autocomplete="off"><fieldset class="cloth"><legend>布の色</legend><div id="cl"></div></fieldset><div class="row" style="margin-top:14px"><button class="btn main grow" value="ok">決める</button></div></form></dialog>
+<dialog id="sure" aria-labelledby="sureh"><form method="dialog"><h2 id="sureh"></h2><p id="suret" style="margin:0 0 18px"></p><div class="row"><button class="btn grow" value="no" autofocus></button><button class="btn main grow" value="ok"></button></div></form></dialog>
+<dialog id="pic"><h2>図面の画像</h2><img alt="図面"><p class="small" style="margin:0 0 12px">画像を長く押しても保存できます。</p><div class="row"><a class="btn main grow" style="text-decoration:none;text-align:center;line-height:46px" download="出店図.png">保存する</a><button class="btn">閉じる</button></div></dialog>
+<script>
+/* 出店図便 共通エンジン。出店者用・主催者用・検査で同じものを使う。画面には触れない。
+   特定の催し・地域・団体の決まりは、ここに書かない。違いはすべて「条件」(cond) で受け取る。 */
+const Z = (() => {
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+  /* 並び順はリンクの中身と対応する。途中に足さず、必ず最後に足す
+     table=上に物を置ける台、top=ふだん台の上で使う、heat=火や熱、fuel=燃料、wall=車の壁につく、out=ふだん車の外、q=選んでほしいこと */
+  const ITEMS = [
+    { id: 'desk', n: '長机', c: 't', w: 180, d: 60, h: 70, table: 1 },
+    { id: 'mini', n: '小さい台', c: 't', w: 90, d: 60, h: 70, table: 1 },
+    { id: 'stove', n: 'ガスコンロ', c: 'f', w: 50, d: 40, h: 22, top: 1, heat: 1, q: 'ガスの種類', o: ['LPガス', '都市ガス'] },
+    { id: 'cass', n: 'カセットコンロ', c: 'f', w: 35, d: 30, h: 16, top: 1, heat: 1 },
+    { id: 'grid', n: '鉄板', c: 'f', w: 70, d: 45, h: 26, top: 1, heat: 1, q: '熱源', o: ['ガス', '電気'] },
+    { id: 'fry', n: 'フライヤー', c: 'f', w: 35, d: 45, h: 34, top: 1, heat: 1, q: '熱源', o: ['ガス', '電気'] },
+    { id: 'char', n: '炭の焼き台', c: 'f', w: 80, d: 35, h: 26, top: 1, heat: 1 },
+    { id: 'plate', n: 'ホットプレート', c: 'f', w: 50, d: 35, h: 14, top: 1, heat: 1 },
+    { id: 'warm', n: '保温器', c: 'f', w: 45, d: 35, h: 45, top: 1, heat: 1 },
+    { id: 'heat', n: 'ストーブ', c: 'f', w: 45, d: 45, h: 55, heat: 1, q: '燃料', o: ['灯油', 'ガス', '電気'] },
+    { id: 'lp', n: 'ガスボンベ', c: 'f', w: 35, d: 35, h: 85, fuel: 1, q: '大きさ', o: ['5kg', '8kg', '10kg', '20kg'] },
+    { id: 'gen', n: '発電機', c: 'e', w: 55, d: 40, h: 45, burn: 1, out: 1, q: '燃料', o: ['ガソリン', 'カセットガス', '軽油'] },
+    { id: 'can', n: '携行缶', c: 'e', w: 35, d: 20, h: 35, fuel: 1, out: 1 },
+    { id: 'batt', n: 'ポータブル電源', c: 'e', w: 35, d: 25, h: 25 },
+    { id: 'lamp', n: '照明', c: 'e', w: 25, d: 25, h: 60, top: 1 },
+    { id: 'ext', n: '消火器', c: 's', w: 25, d: 25, h: 58, q: '型', o: ['10型', '6型', '4型'] },
+    { id: 'tank', n: '給水タンク', c: 's', w: 40, d: 35, h: 45, q: '大きさ', o: ['10L以下', '20L', '40L', '80L', '200L'] },
+    { id: 'wash', n: '手洗い', c: 's', w: 50, d: 40, h: 90 },
+    { id: 'pail', n: '排水バケツ', c: 's', w: 35, d: 35, h: 35 },
+    { id: 'soap', n: '消毒・洗剤', c: 's', w: 20, d: 20, h: 25, top: 1 },
+    { id: 'cool', n: 'クーラー', c: 's', w: 65, d: 40, h: 45 },
+    { id: 'bin', n: 'ゴミ箱', c: 's', w: 40, d: 40, h: 65 },
+    { id: 'box', n: '収納・荷物', c: 'o', w: 60, d: 40, h: 60 },
+    { id: 'shelf', n: '棚', c: 't', w: 90, d: 40, h: 120 },
+    { id: 'chair', n: 'いす', c: 't', w: 40, d: 40, h: 75 },
+    { id: 'board', n: '立て看板', c: 'o', w: 50, d: 40, h: 90, out: 1 },
+    { id: 'reji', n: 'レジ', c: 'o', w: 35, d: 30, h: 28, top: 1 },
+    { id: 'goods', n: '商品', c: 'o', w: 60, d: 35, h: 20, top: 1 },
+    { id: 'work', n: '作業台', c: 't', w: 120, d: 50, h: 80, table: 1 },
+    { id: 'sink', n: 'シンク', c: 's', w: 90, d: 50, h: 85, host: 1, q: '槽の数', o: ['1槽', '2槽', '3槽'] },
+    { id: 'fridge', n: '冷蔵庫', c: 's', w: 60, d: 60, h: 150 },
+    { id: 'waste', n: '排水タンク', c: 's', w: 40, d: 35, h: 45, q: '大きさ', o: ['10L以下', '20L', '40L', '80L', '200L'] },
+    { id: 'hatch', n: '販売口', c: 'v', w: 150, d: 10, h: 80, wall: 1 },
+    { id: 'door', n: '出入口', c: 'v', w: 70, d: 10, h: 180, wall: 1 },
+    { id: 'fan', n: '換気扇', c: 'v', w: 40, d: 10, h: 40, wall: 1 },
+  ];
+  const T = Object.fromEntries(ITEMS.map((x, i) => [x.id, Object.assign(x, { i })]));
+  const CATS = [['t', '台・いす'], ['f', '火'], ['e', '電気'], ['s', '水・安全'], ['o', 'そのほか'], ['v', '車の壁']];
+
+  /* 布の色。店らしさのためだけで、図面や確認には使わない。3つ目は文字の色 */
+  const CLOTH = [['黄', '#f6b81a', '#0c2340'], ['赤', '#c43f3b', '#ffffff'], ['緑', '#1f7d4d', '#ffffff'], ['紺', '#1b3a70', '#ffffff'], ['桃', '#ee8fa9', '#0c2340'], ['白', '#ece9e0', '#0c2340']];
+
+  /* 主催者が決める条件。初期値は一般的な目安で、すべて変えられる */
+  const COND = { name: '', tent: [300, 300], car: [600, 300], ext: 1, gap: 200, need: [], limit: '' };
+  /* o は選ぶまで -1（未記入）。u=1 は台の下。sized はテントや車の大きさを本人が選んだかどうか。lot は区画の大きさが決まっているか（free=主催者の指定なし）。tent が [0,0] はテントなし。at は店を動かした先（null なら奥のまん中）。left=お客さま側から見て運転席が左。faced はそれを本人が選んだかどうか */
+  const usual = p => p[0] <= 360 && p[1] <= 360 ? [...p] : p.map(v => Math.min(v, 300));
+  const fresh = (c = COND) => ({ name: '', shape: 'tent', plot: [...c.tent], car: [440, 180], tent: usual(c.tent), at: null, lot: !c.free, sized: false, left: false, faced: false, color: 0, items: [] });
+  const plotOf = (S, c) => S.shape === 'car' ? [...c.car] : [...c.tent];
+
+  /* 置き方 */
+  const rect = p => { const t = T[p.t]; return { x: p.x, y: p.y, w: p.r ? t.d : t.w, d: p.r ? t.w : t.d }; };
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.d && b.y < a.y + a.d;
+  const gap = (a, b) => Math.hypot(Math.max(0, a.x - b.x - b.w, b.x - a.x - a.w), Math.max(0, a.y - b.y - b.d, b.y - a.y - a.d));
+  const over = (a, b) => Math.max(0, Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x)) * Math.max(0, Math.min(a.y + a.d, b.y + b.d) - Math.max(a.y, b.y)) / (a.w * a.d);
+  /* 重なっている台（半分より多く乗っているもの）。何でも、台の上にも下にも置ける */
+  const deskOf = (S, p) => { if (T[p.t].table || T[p.t].wall) return null; const r = rect(p); let m = .5, b = null; for (const q of S.items) if (q !== p && (T[q.t].table || (T[q.t].host && !T[p.t].host && fitsUnder(p, q)))) { const v = over(r, rect(q)); if (v > m) { m = v; b = q; } } return b; };
+  const fitsUnder = (p, q) => T[p.t].h <= T[q.t].h - 4;
+  const level = (S, p) => { const q = deskOf(S, p); return !q ? 0 : T[q.t].host || (p.u && fitsUnder(p, q)) ? -1 : 1; };
+  const carries = (S, p) => level(S, p) ? deskOf(S, p) : null;
+  const clash = (S, p, q) => { const a = T[p.t], b = T[q.t]; if (!!a.wall !== !!b.wall || !hit(rect(p), rect(q))) return false; if (a.wall) return true; const m = level(S, p), n = level(S, q); if (a.table && b.table) return true; if (a.table) return !n; if (b.table) return !m; if ((a.host && n < 0) || (b.host && m < 0)) return false; return m === n || (m < 1 && n < 1) || (m === 1 ? b.h > 72 : a.h > 72); };
+  /* 店が立つ場所。区画の中で動かせる。動かしていなければ、奥のまん中（手前がお客さま側） */
+  const stand = (S, w, d, y) => S.at ? [clamp(S.at[0], 0, S.plot[0] - w), clamp(S.at[1], 0, S.plot[1] - d)] : [s5((S.plot[0] - w) / 2), y];
+  const tentOf = S => { if (S.shape === 'car' || !S.tent[0]) return null; const w = Math.min(S.tent[0], S.plot[0]), d = Math.min(S.tent[1], S.plot[1]), [x, y] = stand(S, w, d, 0); return { x, y, w, d }; };
+  const hull = S => van(S) || tentOf(S);
+  /* 区画の中に、店のまわりの空きがあるか */
+  const slack = S => { const h = hull(S); return !!h && (h.w < S.plot[0] || h.d < S.plot[1]); };
+  const indoor = (S, p) => { if (S.shape === 'car') return within(S, p); const n = tentOf(S), r = rect(p), x = r.x + r.w / 2, y = r.y + r.d / 2; return !n || (x >= n.x && x <= n.x + n.w && y >= n.y && y <= n.y + n.d); };
+  /* テントとの関係。0=中、1=一部が外、2=外 */
+  const where = (S, p) => { const n = tentOf(S); if (!n || !slack(S)) return 0; const v = over(rect(p), n); return v > .999 ? 0 : v < .001 ? 2 : 1; };
+  const van = S => S.shape !== 'car' ? null : (([W, D], [L, w]) => { L = Math.min(L, W); w = Math.min(w, D); const [x, y] = stand(S, L, w, Math.min(20, D - w)); const bx = x + (S.left ? 95 : 0); return { x, y, w: L, d: w, cab: 95, left: !!S.left, bx, bw: L - 95, in: { x: bx + 5, y: y + 5, w: L - 105, d: w - 10 } }; })(S.plot, S.car);
+  /* 運転席の向きを変える。車も置いた物も、左右を入れ替える */
+  const turn = S => { if (S.at) S.at[0] = Math.max(0, S.plot[0] - Math.min(S.car[0], S.plot[0]) - S.at[0]); S.left = !S.left; for (const p of S.items) { p.x = S.plot[0] - p.x - rect(p).w; fit(S, p); } return S; };
+  /* 店を区画の中で動かす。中の物も一緒に動く。外の物は動かさない（車の下になる物だけ、よける） */
+  const shift = (S, x, y) => { const a = hull(S); if (!a) return S; const l = S.items.filter(p => indoor(S, p)); S.at = [clamp(s5(x), 0, S.plot[0] - a.w), clamp(s5(y), 0, S.plot[1] - a.d)]; const b = hull(S); for (const p of l) { p.x += b.x - a.x; p.y += b.y - a.y; } for (const p of S.items) fit(S, p); return S; };
+  /* 区画、テント、車の大きさを変える。並べ直さない。テントの中の物は、こぼれる時だけ内側へ寄せる（寄せた数は pulled） */
+  let pulled = 0;
+  const resize = (S, f) => { pulled = 0; const h = hull(S), carry = S.items.map(p => carries(S, p)), inn = S.items.map(p => indoor(S, p)), full = S.items.map(p => !where(S, p)); f(S); { const g = hull(S); if (S.at && h && g) S.at = [clamp(s5(S.at[0] + (h.w - g.w) / 2), 0, S.plot[0] - g.w), clamp(S.at[1], 0, S.plot[1] - g.d)]; }
+    if (S.shape !== 'car') { const g = tentOf(S); if (h && g) { const dx = g.x + g.w / 2 - h.x - h.w / 2, dy = g.y - h.y, m = new Map(); const go = (p, i) => { if (m.has(p)) return m.get(p); const q = carry[i], x = p.x, y = p.y; if (q && inn[i]) { const [a, b] = go(q, S.items.indexOf(q)); p.x += a; p.y += b; } else if (inn[i]) { p.x += dx; p.y += dy; const r = rect(p); if (full[i]) { p.x = clamp(p.x, g.x, Math.max(g.x, g.x + g.w - r.w)); p.y = clamp(p.y, g.y, Math.max(g.y, g.y + g.d - r.d)); if (Math.abs(p.x - x - dx) + Math.abs(p.y - y - dy) > 4) pulled++; } } const v = [p.x - x, p.y - y]; m.set(p, v); return v; }; S.items.forEach(go); } for (const p of S.items) fit(S, p); return S; }
+    const a = h && h.in ? h : null, l = inn, b = van(S); S.items.forEach((p, i) => { if (l[i] && a && b) { p.x += b.in.x - a.in.x; p.y += b.in.y - a.in.y; if (T[p.t].wall) { const r = rect(p); if (!p.r && r.y + r.d / 2 > a.y + a.d / 2) p.y += b.d - a.d; if (p.r) p.x = b.left ? b.x + b.w - 5 : b.x - 5; } else { const r = rect(p); p.x = clamp(p.x, b.in.x, Math.max(b.in.x, b.in.x + b.in.w - r.w)); p.y = clamp(p.y, b.in.y, Math.max(b.in.y, b.in.y + b.in.d - r.d)); } } fit(S, p); }); return S; };
+  const inside = (r, k) => r.x >= k.x && r.y >= k.y && r.x + r.w <= k.x + k.w && r.y + r.d <= k.y + k.d;
+  const within = (S, p) => { const v = van(S), r = rect(p); return !!v && (!!T[p.t].wall || inside({ x: r.x + r.w / 2, y: r.y + r.d / 2, w: 0, d: 0 }, v.in)); };
+  const s5 = v => Math.round(v / 5) * 5;
+  function fit(S, p) {
+    const [W, D] = S.plot, v = van(S);
+    if (T[p.t].wall && v) { /* いちばん近い壁につける */
+      const L = T[p.t].w, r = rect(p), cx = r.x + r.w / 2, cy = r.y + r.d / 2, e = v.bw, end = v.left ? v.x + v.w : v.x, side = [[Math.abs(cy - v.y - v.d), 0], [Math.abs(cy - v.y), 1], [Math.abs(cx - end), 2]].sort((a, b) => a[0] - b[0])[0][1];
+      p.r = side === 2 ? 1 : 0; if (side === 2) { p.x = end - 5; p.y = clamp(s5(cy - L / 2), v.y, Math.max(v.y, v.y + v.d - L)); } else { p.y = side ? v.y - 5 : v.y + v.d - 5; p.x = clamp(s5(cx - L / 2), v.bx, Math.max(v.bx, v.bx + e - L)); }
+      p.x = Math.max(0, p.x); p.y = Math.max(0, p.y); return p;
+    }
+    let r = rect(p), k = { x: 0, y: 0, w: W, d: D }; if (within(S, p) && r.w <= v.in.w && r.d <= v.in.d) k = v.in;
+    p.x = clamp(s5(p.x), k.x, Math.max(k.x, k.x + k.w - r.w)); p.y = clamp(s5(p.y), k.y, Math.max(k.y, k.y + k.d - r.d));
+    if (v && k !== v.in) { r = rect(p); if (hit(r, v)) { const c = [[p.x, v.y + v.d], [p.x, v.y - r.d], [v.x - r.w, p.y], [v.x + v.w, p.y]].filter(([x, y]) => x >= 0 && y >= 0 && x + r.w <= W && y + r.d <= D).sort((a, b) => Math.hypot(a[0] - p.x, a[1] - p.y) - Math.hypot(b[0] - p.x, b[1] - p.y))[0]; if (c) [p.x, p.y] = c; else p.y = Math.min(v.y + v.d, Math.max(0, D - r.d)); } }
+    return p;
+  }
+  const FLOOR = 50, wallZ = { hatch: 8, door: 0, fan: 135 };
+  const baseZ = (S, p) => { const f = within(S, p) ? FLOOR : 0; if (T[p.t].wall) return f + wallZ[p.t]; const n = level(S, p); return f + (n > 0 ? T[deskOf(S, p).t].h : 0); };
+
+  /* 1つ足すときの、実際にありそうな場所を選ぶ。inn=車やテントの中に置くか */
+  function place(S, t, o = -1, inn = !T[t].out, last = 0) {
+    const [W, D] = S.plot, d = T[t], v = van(S), n = slack(S) ? tentOf(S) : null, off = !inn && (v || n), X0 = n && inn ? n.x : 0, Y0 = n && inn ? n.y : 0, X1 = n && inn ? n.x + n.w : W, hot = S.items.filter(q => T[q.t].heat).map(rect), gas = S.items.filter(q => T[q.t].fuel).map(rect), all = [];
+    if (d.wall) { if (!v) return fit(S, { t, x: 0, y: 0, r: 0, o }); const e = v.bw, spots = t === 'door' ? [[v.left ? v.x + v.w : v.x, v.y + v.d / 2], [v.bx + 40, v.y]] : t === 'fan' ? [[hot.length ? hot[0].x + hot[0].w / 2 : v.bx + e / 2, v.y], [v.bx + 40, v.y], [v.bx + e - 40, v.y]] : [[v.bx + e / 2, v.y + v.d], [v.bx + e / 2, v.y]]; for (const [x, y] of spots) { const p = fit(S, { t, x: x - d.w / 2, y: y - 5, r: 0, o }); if (!S.items.some(q => clash(S, p, q))) return p; } return fit(S, { t, x: spots[0][0] - d.w / 2, y: spots[0][1] - 5, r: 0, o }); }
+    const near = r => hot.length ? Math.min(...hot.map(h => gap(r, h))) : 0, room = v && inn ? v.in : n && inn ? n : { x: 0, y: 0, w: W, d: D }, tables = S.items.filter(q => T[q.t].table && (!(v || n) || indoor(S, q) === inn));
+    for (const rot of [0, 1]) for (let y = room.y; y <= room.y + room.d; y += 10) for (let x = room.x; x <= room.x + room.w; x += 10) for (const u of [0, 1]) {
+      const p = { t, x, y, r: rot, o, ...(u ? { u } : {}) }, r = rect(p); if (!inside(r, room) || (off && hit(r, off))) continue;
+      const lv = level(S, p), h0 = lv < 0 && deskOf(S, p); if (u && (lv >= 0 || T[h0.t].host)) continue; if (S.items.some(q => clash(S, p, q))) continue;
+      const back = v && inn ? Math.min(r.y - room.y, room.y + room.d - r.y - r.d + 4) : r.y - room.y, wall = Math.min(r.x - room.x, room.x + room.w - r.x - r.w, back), front = room.y + room.d - r.y - r.d;
+      let s = rot * 15 + (lv > 0 && !d.top ? 400 : lv < 0 ? (T[h0.t].host && ['tank', 'waste', 'pail'].includes(t) ? -60 : 160) : 0);
+      const tb = d.top && lv > 0 && tables.find(q => inside(r, rect(q)));
+      if (n && !inn && d.id !== 'board') s += Math.abs(gap(r, n) - 40) + Math.abs(r.x + r.w / 2 - n.x - n.w / 2) * .2 + ((r.y >= n.y + n.d) === !!d.burn ? 90 : 0);
+      else if (d.table) s += v && inn ? back * 3 + (r.x - room.x) * .2 : tables.length ? (tables.length > 1 ? wall * 3 + (r.y - Y0) * .2 : X1 - r.x - r.w + (r.y - Y0) * .2) : front * 3 + Math.abs(r.x + r.w / 2 - (X0 + X1) / 2) * .2;
+      else if (d.top) { s += tb ? (d.heat ? (X1 - r.x - r.w) * .6 : (r.x - X0) * .6) + Math.abs(r.y + r.d / 2 - rect(tb).y - rect(tb).d / 2) + rot * 40 : 300 + wall * 2; if (d.heat && gas.length) s -= Math.min(200, Math.min(...gas.map(g => gap(r, g)))) * 1.5; }
+      else if (d.fuel) s += -Math.min(260, near(r)) * 2 + wall * 1.5 + (r.y - Y0) * .3;
+      else if (d.id === 'ext') s += hot.length ? Math.abs(near(r) - 60) + wall * .8 : front * .3 + wall * 2;
+      else if (d.id === 'board') s += front * 2 + Math.min(r.x, W - r.x - r.w) * 3;
+      else if (d.heat) s += wall - Math.min(100, near(r)) * .2;
+      else s += wall * 3 + (r.y - Y0) * .25;
+      const crowd = S.items.filter(q => !T[q.t].table && !T[q.t].top && !T[q.t].wall).map(q => gap(r, rect(q))); if (!d.top && crowd.length && Math.min(...crowd) < 10) s += 12;
+      all.push([s, p]);
+    }
+    if (!all.length) return !last && (n || (v && inn && !T[t].top)) ? place(S, t, o, !inn, 1) : fit(S, { t, x: room.x + (room.w - d.w) / 2, y: room.y + (room.d - d.d) / 2, r: 0, o });
+    let b = all[0]; for (const a of all) if (a[0] < b[0]) b = a; return b[1];
+  }
+  const RANK = t => T[t].wall ? 9 : T[t].table ? 0 : T[t].top && T[t].heat ? 1 : T[t].heat ? 2 : T[t].fuel ? 3 : t === 'ext' ? 4 : T[t].top ? 6 : ['sink', 'wash', 'fridge'].includes(t) ? .5 : 5;
+  function arrange(S) { const l = S.items.map(p => [p, S.placed && (S.shape === 'car' || slack(S)) ? indoor(S, p) : !T[p.t].out]).sort((a, b) => RANK(a[0].t) - RANK(b[0].t)); S.items = []; for (const [p, inn] of l) if (S.shape === 'car' || !T[p.t].wall) S.items.push(place(S, p.t, p.o, inn)); return S; }
+
+  /* 選んでいないことは、勝手に埋めず「未記入」のまま知らせる */
+  const blank = p => !!T[p.t].o && !(p.o >= 0);
+  const m2 = a => a.map(v => v / 100 + 'm').join('×');
+  /* 確認が要るところ。合否は決めず、見てほしい点だけを挙げる */
+  function check(S, c = COND) {
+    const o = [], n = t => S.items.filter(p => p.t === t).length, hot = S.items.filter(p => T[p.t].heat), use = S.items.filter(p => T[p.t].heat || T[p.t].burn);
+    const need = !use.length ? 0 : c.ext === 2 ? use.length : 1; /* 火や発電機を使う店の消火器は、いつも必須 */
+    const [bw, bd] = S.shape === 'car' ? S.car : S.tent; if (S.lot && S.sized && (bw > S.plot[0] || bd > S.plot[1])) o.push({ k: 'size', t: `${S.shape === 'car' ? '車' : 'テント'}${m2([bw, bd])}が、区画${m2(S.plot)}に入りません`, fix: 'size' });
+    if (!c.free && c.tent && c.car && String(S.plot) !== String(plotOf(S, c))) o.push({ k: 'plot', t: `区画${S.lot ? m2(S.plot) : ''}が、指定の${m2(plotOf(S, c))}と違います`, fix: 'size' });
+    if (n('ext') < need) o.push({ k: 'ext', t: n('ext') ? `消火器があと${need - n('ext')}本いります` : '消火器が見当たりません', fix: 'ext' });
+    for (const t of c.need || []) if (T[t] && !n(t)) o.push({ k: 'need', t: `${T[t].n}が見当たりません`, fix: t });
+    if (c.gap) { const g = S.items.filter(p => p.t === 'lp').flatMap(p => hot.map(q => gap(rect(p), rect(q)))), m = Math.min(...g); if (g.length && m < c.gap) o.push({ k: 'gap', t: `ボンベと火の間が約${Math.floor(m / 10) / 10}m（目安${c.gap / 100}m）`, fix: 'gap' }); }
+    const gas = S.items.some(p => p.t === 'stove' && p.o === 0 || ['grid', 'fry'].includes(p.t) && p.o === 0);
+    if (gas && !n('lp')) o.push({ k: 'lp', t: 'ガスボンベの置き場所が未記入です', fix: 'lp' });
+    if (S.items.some((p, i) => S.items.some((q, j) => j > i && clash(S, p, q)))) o.push({ k: 'over', t: '重なっている物があります', fix: 'over' });
+    const e = [...new Set(S.items.filter(blank).map(p => `${T[p.t].n}の${T[p.t].q}`))]; if (e.length) o.push({ k: 'blank', t: `${e.slice(0, 3).join('、')}${e.length > 3 ? 'など' : ''}が未記入です`, fix: 'blank' });
+    return o;
+  }
+  const label = p => T[p.t].n + (T[p.t].o ? `（${blank(p) ? T[p.t].q + '未記入' : T[p.t].o[p.o]}）` : '');
+  const tally = (S, f) => { const m = new Map(); for (const p of S.items) if (f(T[p.t])) m.set(label(p), (m.get(label(p)) || 0) + 1); return [...m].map(([k, v]) => k + (v > 1 ? `×${v}` : '')).join('、'); };
+  const fires = S => tally(S, t => t.heat || t.burn), fuels = S => tally(S, t => t.fuel), exts = S => tally(S, t => t.id === 'ext');
+
+  /* リンク。図の中身をすべて文字列にする（氏名・連絡先は入らない） */
+  const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), un64 = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  const sum = u => { let h = 7; for (const x of u) h = (h * 31 + x) % 65521; return [h >> 8, h & 255]; };
+  const cut = (s, n) => [...String(s ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim()].slice(0, n).join('');
+  const seal = u => b64([...u, ...sum(u)]), open = s => { try { const u = un64(s), d = u.slice(0, -2), [a, b] = sum(d); return d.length && a === u.at(-2) && b === u.at(-1) ? d : null; } catch { return null; } };
+  function encode(S) {
+    const l = S.items.slice(0, 60);
+    return seal([3, (S.shape === 'car' ? 1 : 0) | (S.color || 0) << 1 | (S.sized ? 16 : 0) | (S.left ? 32 : 0) | (S.faced ? 64 : 0) | (S.lot ? 128 : 0), ...S.plot.map(v => clamp(Math.round(v / 10), 10, 200)), ...S.car.map(v => clamp(Math.round(v / 10), 10, 120)), ...S.tent.map(v => clamp(Math.round(v / 10), 0, 200)), ...(S.at ? S.at.map(v => clamp(Math.round(v / 5), 0, 254)) : [255, 255]), l.length, ...l.flatMap(p => [T[p.t].i, p.x / 5, p.y / 5, (p.r ? 1 : 0) | (p.u ? 2 : 0) | ((p.o ?? -1) + 1) << 2]), ...new TextEncoder().encode(cut(S.name, 40))]);
+  }
+  function decode(s) {
+    const u = open(String(s || '')); if (!u || ![2, 3].includes(u[0])) return null; const g = u[0] === 3 ? 11 : 7; if (u.length < g) return null; /* 2 は、テントと区画が同じだった頃のリンク */
+    const S = { name: '', shape: u[1] & 1 ? 'car' : 'tent', plot: [u[2] * 10, u[3] * 10].map(v => clamp(v, 100, 2000)), car: [u[4] * 10, u[5] * 10].map(v => clamp(v, 100, 1200)), tent: g === 7 ? (u[1] & 1 ? [300, 300] : [u[2] * 10, u[3] * 10].map(v => clamp(v, 100, 2000))) : u[6] && u[7] ? [u[6] * 10, u[7] * 10].map(v => clamp(v, 100, 2000)) : [0, 0], at: g === 7 || u[8] === 255 ? null : [u[8] * 5, u[9] * 5], lot: g === 7 || !!(u[1] & 128), sized: g === 7 && !(u[1] & 1) || !!(u[1] & 16), left: !!(u[1] & 32), faced: !!(u[1] & 64), color: Math.min(u[1] >> 1 & 7, CLOTH.length - 1), items: [] }, n = u[g - 1]; if (n > 60 || u.length < g + n * 4) return null;
+    for (let i = 0; i < n; i++) { const [t, x, y, f] = u.slice(g + i * 4, g + 4 + i * 4), d = ITEMS[t]; if (d) S.items.push(fit(S, { t: d.id, x: x * 5, y: y * 5, r: f & 1, o: d.o ? Math.min((f >> 2) - 1, d.o.length - 1) : -1, ...(f & 2 ? { u: 1 } : {}) })); }
+    S.name = cut(new TextDecoder().decode(u.slice(g + n * 4)), 40); return S;
+  }
+  const encCond = c => { const need = ITEMS.map((t, i) => c.need.includes(t.id) ? i : -1).filter(i => i >= 0), n = new TextEncoder().encode(cut(c.name, 40)); return seal([1, ...c.tent.map(v => v / 10), ...c.car.map(v => v / 10), c.ext, c.gap / 10, need.length, ...need, n.length, ...n, ...new TextEncoder().encode(cut(c.limit, 40))].map(v => clamp(Math.round(v), 0, 255))); };
+  function decCond(s) {
+    const u = open(String(s || '')); if (!u || u[0] !== 1 || u.length < 9) return null; const k = u[7], m = u[8 + k], d = a => cut(new TextDecoder().decode(a), 40), z = v => clamp(v * 10, 100, 2000);
+    return { name: d(u.slice(9 + k, 9 + k + m)), tent: [z(u[1]), z(u[2])], car: [z(u[3]), z(u[4])], ext: Math.min(u[5], 2), gap: u[6] * 10, need: [...u.slice(8, 8 + k)].map(i => ITEMS[i]?.id).filter(Boolean), limit: d(u.slice(9 + k + m)) };
+  }
+  const links = t => [...String(t ?? '').matchAll(/[#&]s=([\w-]{8,})/g)].map(m => m[1]);
+
+  /* 提出用の図面（A4縦）。番号と一覧を対にして、文字が重ならないようにする */
+  const INK = '#0c2340', f1 = v => Math.round(v * 10) / 10;
+  const txt = (x, y, t, z = 3.4, e = '') => `<text x="${f1(x)}" y="${f1(y)}" font-size="${f1(z * 10) / 10}" ${e}>${esc(t)}</text>`, line = (a, b, c, d, w = .25, e = '') => `<line x1="${f1(a)}" y1="${f1(b)}" x2="${f1(c)}" y2="${f1(d)}" stroke="${INK}" stroke-width="${w}" ${e}/>`;
+  /* 文字の幅の見積もり。機種で字の幅が違う（iPhoneは広い）ので、広めに数える。wide(文字)×字の大きさ＝mm */
+  const wide = t => [...String(t)].reduce((s, c) => s + (/[ -~]/.test(c) ? .66 : 1), 0), fitZ = (t, z, w) => Math.min(z, w / Math.max(1, wide(t)));
+  /* 1つの平面。q=描く範囲(cm)、box=紙の上の枠(mm) */
+  function plan(S, ord, q, box, o = {}) {
+    const k = Math.min(box.w / q.w, box.d / q.d), gx = box.x + (box.w - q.w * k) / 2, gy = box.y + (box.d - q.d * k) / 2, X = x => f1(gx + (x - q.x) * k), Y = y => f1(gy + (y - q.y) * k), s = [], v = van(S), n = o.in ? null : tentOf(S), h = o.in ? null : v || n, room = !o.in && (!h || h.w < q.w || h.d < q.d), x0 = X(q.x), x1 = X(q.x + q.w), y0 = Y(q.y), y1 = Y(q.y + q.d);
+    for (let x = q.x; x <= q.x + q.w; x += 50) s.push(`<line x1="${X(x)}" y1="${y0}" x2="${X(x)}" y2="${y1}" stroke="#cfdbe6" stroke-width=".15"/>`); for (let y = q.y; y <= q.y + q.d; y += 50) s.push(`<line x1="${x0}" y1="${Y(y)}" x2="${x1}" y2="${Y(y)}" stroke="#cfdbe6" stroke-width=".15"/>`);
+    const wall = o.in ? `stroke-width="1.5"` : `stroke-width=".7" ${v || room ? 'stroke-dasharray="2.4 1.4"' : ''}`; s.push(`<rect x="${x0}" y="${y0}" width="${f1(q.w * k)}" height="${f1(q.d * k)}" fill="none" stroke="${INK}" ${wall}/>`);
+    if (o.in) s.push(txt(v.left ? x0 - 2.5 : x1 + 2.5, (y0 + y1) / 2, '運転席', 3.2, `writing-mode="tb" text-anchor="middle"`));
+    else if (!v) { if (n) { const a = X(n.x), b = X(n.x + n.w), c = Y(n.y), e = Y(n.y + n.d); if (room) s.push(`<rect x="${a}" y="${c}" width="${f1(b - a)}" height="${f1(e - c)}" fill="#f3f7fa" stroke="${INK}" stroke-width=".7" ${S.sized ? '' : 'stroke-dasharray="1 1"'}/>`); for (const [x, y] of [[a, c], [b, c], [a, e], [b, e]]) s.push(`<rect x="${x - 1.2}" y="${y - 1.2}" width="2.4" height="2.4" fill="${INK}"/>`); } }
+    else s.push(`<rect x="${X(v.x)}" y="${Y(v.y)}" width="${f1(v.w * k)}" height="${f1(v.d * k)}" rx="1.2" fill="#eaf0f5" stroke="${INK}" stroke-width=".5"/>`, line(X(v.left ? v.bx : v.bx + v.bw), Y(v.y), X(v.left ? v.bx : v.bx + v.bw), Y(v.y + v.d), .4), txt(X(v.bx + v.bw / 2), Y(v.y + v.d / 2) + 1, '車', 3.6, 'text-anchor="middle"'), txt(X(v.left ? v.x + v.cab / 2 : v.bx + v.bw + v.cab / 2), Y(v.y + v.d / 2) + 1, '運転席', fitZ('運転席', 2.6, v.cab * k - 1), 'text-anchor="middle"'));
+    /* 店が区画より小さいときは、内側に「空き・店・空き」の内訳、外側に区画全体を書く */
+    const ch = o.chain && room && h && S.sized && !(v ? S.car : S.tent).some((x, i) => x > S.plot[i]), num = v => (Math.round(v) * 10).toLocaleString(), whole = v => o.in || S.lot ? num(v) : '未記入';
+    if (ch) { const run = (p, up) => { const P = up ? x => X(x) : Y, at = (up ? y0 : x0) - 5; for (let i = 0; i < 3; i++) { const a = P(p[i]), b = P(p[i + 1]); if (p[i + 1] - p[i] < 1) continue; up ? s.push(line(a, at, b, at, .2), line(a, at - 1.4, a, at + 1.4, .3), line(b, at - 1.4, b, at + 1.4, .3)) : s.push(line(at, a, at, b, .2), line(at - 1.4, a, at + 1.4, a, .3), line(at - 1.4, b, at + 1.4, b, .3)); const tx = num(p[i + 1] - p[i]), first = i === 0; if (b - a <= 7) s.push(up ? txt(first ? a - 1.8 : b + 1.8, at + 1, tx, 2.8, `text-anchor="${first ? 'end' : 'start'}"`) : `<text transform="translate(${f1(at + 1)} ${f1(first ? a - 1.8 : b + 1.8)}) rotate(-90)" font-size="2.8" text-anchor="${first ? 'start' : 'end'}">${tx}</text>`); else s.push(up ? txt((a + b) / 2, at - 1, num(p[i + 1] - p[i]), 2.8, 'text-anchor="middle"') : `<text transform="translate(${f1(at - 1)} ${f1((a + b) / 2)}) rotate(-90)" font-size="2.8" text-anchor="middle">${num(p[i + 1] - p[i])}</text>`); } }; run([0, h.x, h.x + h.w, S.plot[0]], 1); run([0, h.y, h.y + h.d, S.plot[1]], 0); }
+    const mm = [q.w, q.d], g = o.in ? 8 : ch ? 11 : 5, gb = o.in ? 8 : 5, sx = o.in && v.left ? x1 : x0, sd = sx === x0 ? -1 : 1;
+    s.push(line(x0, y0 - g, x1, y0 - g), line(x0, y0 - g - 2, x0, y0 - 2.5), line(x1, y0 - g - 2, x1, y0 - 2.5), txt((x0 + x1) / 2, y0 - g - 1.2, whole(mm[0]), 3.4, 'text-anchor="middle"'), line(sx + sd * g, y0, sx + sd * g, y1), line(sx + sd * (g + 2), y0, sx + sd * 2.5, y0), line(sx + sd * (g + 2), y1, sx + sd * 2.5, y1), `<text transform="translate(${f1(sx + sd * g + (sd < 0 ? -1.2 : 3.8))} ${f1((y0 + y1) / 2)}) rotate(-90)" font-size="3.4" text-anchor="middle">${whole(mm[1])}</text>`, txt((x0 + x1) / 2, y1 + gb + (o.in ? 3 : 1.5), '▼ お客さま側（通路）', 3.4, 'text-anchor="middle" font-weight="700"'));
+    const base = t => t.table || t.host, z = p => base(T[p.t]) ? 0 : level(S, p) < 0 ? 1 : 2; /* 台、下の物（点線）、上の物の順に重ねる */
+    /* 台の番号は、上や下の物に隠れない所に書く */
+    const free = p => { const r = rect(p), m = Math.min(3.1 / k, r.w / 2, r.d / 2), on = ord.filter(a => a.p !== p && !T[a.p.t].wall && carries(S, a.p) === p).map(a => rect(a.p)); let best = [-1, r.x + m, r.y + m]; for (let i = 0; i <= 12; i++) for (let j = 0; j <= 4; j++) { const x = r.x + m + (r.w - m * 2) * i / 12, y = r.y + m + (r.d - m * 2) * j / 4, g = Math.min(m * 1.3, ...on.map(o => gap({ x, y, w: 0, d: 0 }, o) || -1)); if (g > best[0] + .01) best = [g, x, y]; } return best; };
+    for (const { p, n } of ord.slice().sort((a, b) => z(a.p) - z(b.p))) {
+      const r = rect(p), t = T[p.t], w = r.w * k, h = r.d * k, hot = t.heat || t.burn, red = t.id === 'ext', un = level(S, p) < 0, c = Math.min(4, Math.max(2.6, Math.min(w, h) * .5));
+      if (t.wall) { const cx = X(r.x + r.w / 2), cy = Y(r.y + r.d / 2), out = p.r ? [v.left ? 1 : -1, 0] : [0, r.y < v.y + v.d / 2 ? -1 : 1]; s.push(`<rect x="${X(r.x)}" y="${Y(r.y)}" width="${f1(w)}" height="${f1(h)}" fill="${t.id === 'fan' ? '#dbe9f5' : '#fff'}" stroke="${INK}" stroke-width=".35"/>`, `<circle cx="${f1(cx + out[0] * 5)}" cy="${f1(cy + out[1] * 5)}" r="2.1" fill="#fff" stroke="${INK}" stroke-width=".25"/>`, txt(cx + out[0] * 5, cy + out[1] * 5 + 1, String(n), 2.8, 'text-anchor="middle" font-weight="700"')); continue; }
+      const fr = base(t) && free(p), cx = fr ? X(fr[1]) : X(r.x) + w / 2, cy = fr ? Y(fr[2]) : Y(r.y) + h / 2;
+      s.push(`<rect x="${X(r.x)}" y="${Y(r.y)}" width="${f1(w)}" height="${f1(h)}" fill="${red ? '#ffd9d9' : hot ? '#ffe5d1' : t.fuel ? '#fff3bf' : '#fff'}" ${un ? 'fill-opacity="0"' : t.table ? 'fill-opacity=".55"' : ''} stroke="${red ? '#c8101b' : INK}" stroke-width="${hot || red ? .6 : .35}" ${un ? 'stroke-dasharray="1.2 .8"' : ''}/>${hot ? line(X(r.x), Y(r.y + r.d), X(r.x + r.w), Y(r.y), .2) : ''}<circle cx="${f1(cx)}" cy="${f1(cy)}" r="${f1(c * .72)}" fill="#fff" stroke="${INK}" stroke-width=".25"/>${txt(cx, cy + c * .34, String(n), c * (n > 9 ? .78 : .95), 'text-anchor="middle" font-weight="700"')}`);
+    }
+    /* 「テント」の字は、物にも線にも重ならない所を探して書く。なければ書かない（右上に大きさがある） */
+    if (n && room) { const word = S.sized ? 'テント' : 'テント（大きさ未記入）', lw = (wide(word) * 3 + 1) / k, lh = 4 / k, on = ord.map(a => rect(a.p)), spots = [], put = (x, y, far) => { const b = { x, y, w: lw, d: lh }, g = Math.min(30, ...on.map(r => hit(b, r) ? -1 : gap(b, r))); if (g >= 4 && y >= 2 && y + lh <= q.d - 2) spots.push([x, y, far + Math.hypot(x + lw / 2 - n.x - n.w / 2, y + lh / 2 - n.y - n.d / 2) * .3 - g * 3]); }; for (let y = n.y + 10; y + lh < n.y + n.d - 5; y += 10) for (let x = n.x + 10; x + lw < n.x + n.w - 5; x += 10) put(x, y, 0); for (let x = n.x + 8; x + lw <= n.x + n.w; x += 10) { put(x, n.y + n.d + 5, 500); put(x, n.y - lh - 5, 500); } const c = spots.sort((a, b) => a[2] - b[2])[0], x = c && X(c[0]), y = c && Y(c[1] + lh) - .8; if (c) s.push(txt(x, y, word, 3, 'font-weight="700" stroke="#fff" stroke-width=".9" paint-order="stroke" stroke-linejoin="round"')); }
+    return s.join('');
+  }
+  function sheet(S, o = {}) {
+    const [W, D] = S.plot, v = van(S), ord = S.items.map((p, i) => ({ p, n: i + 1 })), LH = Math.min(8, 86 / Math.max(1, Math.ceil(S.items.length / 2))), s = [], size = v ? (S.sized ? `車 ${S.car[0] / 100}m × ${S.car[1] / 100}m` : '車の大きさ 未記入') + (S.faced ? '' : '　運転席の向き 未記入') : !S.sized ? 'テントの大きさ 未記入' : S.tent[0] ? `テント ${S.tent[0] / 100}m × ${S.tent[1] / 100}m` : 'テントなし', over = check(S, { free: 1 }).find(x => x.k === 'size'), foot = (y, t) => txt(15, y, t, fitZ(t, 3.2, 180));
+    /* 店名が長い時は、大きさの説明を次の行へ送り、図をその分だけ下げる */
+    const title = S.name || '（店名なし）', meta = `${v ? 'キッチンカー　' : ''}${size}　${S.lot ? `区画 ${W / 100}m × ${D / 100}m` : '区画の大きさ 未記入'}`, two = wide(title) * 6 + wide(meta) * 3.6 > 174, my = two ? 37 : 31, dn = (two ? 6 : 0) + (over ? 5 : 0);
+    s.push(`<rect width="210" height="297" fill="#fff"/>`, txt(15, 19, v ? '車内配置図' : '店舗配置図', 7, 'font-weight="700"'), txt(195, 14, o.event || '', fitZ(o.event || '', 3.6, 135), 'text-anchor="end"'), txt(195, 20, o.no ? `区画番号 ${o.no}` : '', 4.2, 'text-anchor="end" font-weight="700"'), line(15, 23, 195, 23, .6), txt(15, 31, title, fitZ(title, 6, two ? 168 : 999), 'font-weight="700"'), txt(195, my, meta, fitZ(meta, 3.6, 180), 'text-anchor="end"')); if (over) s.push(txt(195, my + 5.5, over.t, 3.4, 'text-anchor="end" font-weight="700" fill="#c8101b"'));
+    if (v) { const e = { x: v.bx, y: v.y, w: v.bw, d: v.d }, inn = ord.filter(a => within(S, a.p)), out = ord.filter(a => !within(S, a.p)), big = D > v.d + 120 || !!S.at || out.length > 2;
+      s.push(plan(S, inn, e, { x: 26, y: 46 + dn, w: 158, d: (big ? 50 : 76) - dn }, { in: 1 }), txt(15, big ? 113 : 137, '車の外（区画の中の置き場所）', 3.8, 'font-weight="700"'), plan(S, out, { x: 0, y: 0, w: W, d: D }, big ? { x: 45, y: 129, w: 120, d: 48 } : { x: 60, y: 145, w: 90, d: 30 }, { chain: big })); }
+    else s.push(plan(S, ord, { x: 0, y: 0, w: W, d: D }, slack(S) && S.sized ? { x: 34, y: 54 + dn, w: 150, d: 120 - dn } : { x: 34, y: 46 + dn, w: 150, d: 128 - dn }, { chain: 1 }));
+    const y0 = 192; s.push(line(15, y0 - 5, 195, y0 - 5, .4)); const half = Math.ceil(ord.length / 2), z = Math.min(3.8, LH * .62);
+    const said = ({ p }) => { const t = T[p.t], l = level(S, p), at = (l > 0 ? '　台の上' : l < 0 ? '　台の下' : '') + (v || !S.sized ? '' : ['', '　一部テントの外', '　テントの外'][where(S, p)]); return `${label(p)}　${t.w}×${t.wall ? t.h : t.d}cm${at}`; };
+    /* 2列の幅に、いちばん長い行が収まる大きさにそろえる。極端に長い行だけ、さらに小さくする */
+    const zz = Math.max(Math.min(z, 3), ord.reduce((m, a) => fitZ(said(a), m, 79), z));
+    ord.forEach((a, i) => { const c = i < half ? 0 : 1, y = y0 + 1 + (i % (half || 1)) * LH, w = said(a); s.push(txt(15 + c * 92, y, `${a.n}`, zz, 'font-weight="700"'), txt(23 + c * 92, y, w, fitZ(w, zz, 80), a.p.t === 'ext' ? 'fill="#c8101b"' : '')); });
+    s.push(line(15, 280, 195, 280, .4), foot(285.5, `火気・発電機：${fires(S) || 'なし'}`), foot(290.5, `燃料：${fuels(S) || 'なし'}　／　消火器：${exts(S) || 'なし'}`), txt(195, 294.5, '寸法はmm。点線は台の下。出店者の申告による図で、適否を示すものではありません', 2.4, 'text-anchor="end" fill="#55677a"'));
+    return `<svg viewBox="0 0 210 297" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(S.name)}の配置図" font-family="'BIZ UDPGothic','Hiragino Sans','Yu Gothic UI',sans-serif" fill="${INK}">${s.join('')}</svg>`;
+  }
+
+  /* 貼られた表を、行と列に分ける */
+  function table(text) {
+    const t = String(text ?? '').replace(/^\ufeff/, ''), sep = t.split('\n')[0].includes('\t') ? '\t' : ',', rows = []; let row = [], c = '', q = false;
+    for (let i = 0; i < t.length; i++) { const ch = t[i]; if (q) { if (ch === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += ch; } else if (ch === '"' && c === '') q = true; else if (ch === sep) { row.push(c); c = ''; } else if (ch === '\n') { row.push(c.replace(/\r$/, '')); rows.push(row); row = []; c = ''; } else c += ch; }
+    if (c || row.length) { row.push(c); rows.push(row); } return rows.filter(r => r.some(x => x.trim()));
+  }
+  const csv = rows => '\ufeff' + rows.map(r => r.map(v => { const s = String(v ?? ''), t = /^[=+\-@\t\r]/.test(s) ? "'" + s : s; return `"${t.replace(/"/g, '""')}"`; }).join(',')).join('\r\n');
+
+  return { esc, CLOTH, ITEMS, T, CATS, COND, fresh, plotOf, rect, gap, clash, fit, van, tentOf, hull, slack, indoor, where, shift, usual, m2, get pulled() { return pulled; }, turn, resize, within, deskOf, fitsUnder, level, carries, baseZ, place, arrange, blank, check, label, fires, fuels, exts, encode, decode, encCond, decCond, links, sheet, table, csv, cut };
+})();
+
+/* 模型を、線と色面の絵として描く部分。外部の部品は使わない。影は使わない。
+   1回で描き終わり、止まっている間は描き直さない。 */
+const LIGHT = (() => {
+  /* ---- 形をつくる。座標は x=右、y=手前（お客さま側）、z=高さ。単位はcm ---- */
+  const lin = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), sub = (a, b) => a.map((v, i) => v - b[i]), nrm = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); }, cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  /* 材質 [未使用, 金属, 発光, 模様]  模様 1=木 3=布 5=磨いた金属 6=炭 7=ガラス 8=文字だけ */
+  const MAT = { plastic: [.42, 0, 0, 0], paint: [.24, 0, 0, 0], steel: [.3, 1, 0, 5], chrome: [.16, 1, 0, 0], iron: [.5, .7, 0, 0], wood: [.62, 0, 0, 1], rubber: [.85, 0, 0, 0], cloth: [.95, 0, 0, 3], matte: [.9, 0, 0, 0], glass: [.06, 0, 0, 7], food: [.45, 0, 0, 0], glow: [.6, 0, 1, 0], coal: [.9, 0, .8, 6] };
+  class Mesh {
+    constructor() { this.v = []; this.i = []; this.n = 0; this._k = 0; this.s = 0; }
+    /* k=部分の番号。番号が変わる所に細い線が入る。quiet の間は番号を変えず、細かい物をひとまとまりに見せる。s=1 は細い棒で、線も細く薄くする */
+    get k() { return this._k; } set k(v) { if (!this.quiet) this._k = v; }
+    hush(f) { this.k++; this.quiet = 1; f(this); this.quiet = 0; return this; }
+    vert(p, n, c, m, uv) { this.v.push(p[0], p[2], p[1], n[0], n[2], n[1], ...c, this.k, this.s, m[2], m[3], uv ? uv[0] : -1, uv ? uv[1] : 0); return this.n++; }
+    grid(nu, nv, f) { const a = this.n; for (let j = 0; j <= nv; j++) for (let i = 0; i <= nu; i++) f(i / nu, j / nv, i, j); for (let j = 0; j < nv; j++) for (let i = 0; i < nu; i++) { const q = a + j * (nu + 1) + i; this.i.push(q, q + 1, q + nu + 2, q, q + nu + 2, q + nu + 1); } return this; }
+    /* 角を丸めた箱 */
+    box(x, y, z, w, d, h, col, mat = 'plastic', r = 1.2) {
+      const H = [w / 2, d / 2, h / 2], c = [x + H[0], y + H[1], z + H[2]], C = lin(col), M = MAT[mat] || mat; r = Math.min(r, ...H.map(v => v * .98));
+      for (let a = 0; a < 3; a++) for (const s of [-1, 1]) { const u = (a + 1) % 3, v = (a + 2) % 3, g = k => [-H[k], -H[k] + r * .42, -H[k] + r, H[k] - r, H[k] - r * .42, H[k]], gu = g(u), gv = g(v), F = [0, 0, 0]; F[a] = s; this.k++;
+        this.grid(5, 5, (_, __, i, j) => { const p = [0, 0, 0]; p[a] = s * H[a]; p[u] = gu[i]; p[v] = gv[j]; const q = p.map((t, k) => Math.max(-H[k] + r, Math.min(H[k] - r, t))), n = nrm(sub(p, q)); this.vert(q.map((t, k) => t + n[k] * r + c[k]), F, C, M); }); }
+      return this;
+    }
+    /* ろくろ。prof=[[半径,高さ],…] axis: z(縦) x y */
+    lathe(x, y, z, prof, col, mat = 'plastic', axis = 'z', seg = 28) {
+      const C = lin(col), M = MAT[mat] || mat, sn = prof.slice(1).map((q, i) => nrm([q[1] - prof[i][1], prof[i][0] - q[0]])), put = (r, h, a) => { const c = Math.cos(a) * r, s = Math.sin(a) * r; return axis === 'z' ? [c, s, h] : axis === 'x' ? [h, c, s] : [c, h, s]; };
+      this.k++; for (let k = 0; k < sn.length; k++) { if (k && sn[k][0] * sn[k - 1][0] + sn[k][1] * sn[k - 1][1] <= .6) this.k++; const N = [k, k + 1].map(e => { const o = sn[e === k ? k - 1 : k + 1]; return o && o[0] * sn[k][0] + o[1] * sn[k][1] > .6 ? nrm([o[0] + sn[k][0], o[1] + sn[k][1]]) : sn[k]; });
+        this.grid(seg, 1, (u, v) => { const a = u * Math.PI * 2, e = v ? 1 : 0, q = prof[k + e], p = put(q[0], q[1], a), n = put(N[e][0], N[e][1], a); this.vert([p[0] + x, p[1] + y, p[2] + z], n, C, M); }); }
+      return this;
+    }
+    cyl(x, y, z, r, h, col, mat, axis, b = Math.min(1, r * .3, h * .3)) { return this.lathe(x, y, z, [[0, 0], [r - b, 0], [r - b * .3, b * .3], [r, b], [r, h - b], [r - b * .3, h - b * .3], [r - b, h], [0, h]], col, mat, axis); }
+    ball(x, y, z, r, col, mat = 'food', sq = 1, seg = 14) { return this.lathe(x, y, z, Array.from({ length: 9 }, (_, i) => { const a = (i / 8 - .5) * Math.PI; return [Math.cos(a) * r, Math.sin(a) * r * sq]; }), col, mat, 'z', seg); }
+    /* 管。点をなめらかにつなぐ */
+    tube(pts, r, col, mat = 'steel', close = false, seg = 9) {
+      const C = lin(col), M = MAT[mat] || mat, n = pts.length, L = close ? n : n - 1; this.k++; let up = null, prev = null;
+      const fr = pts.map((p, i) => { const a = pts[close ? (i - 1 + n) % n : Math.max(0, i - 1)], b = pts[close ? (i + 1) % n : Math.min(n - 1, i + 1)], t = nrm(sub(b, a)); if (!up) up = nrm(cross(t, Math.abs(t[2]) > .9 ? [1, 0, 0] : [0, 0, 1])); else { const k = up[0] * t[0] + up[1] * t[1] + up[2] * t[2]; up = nrm(sub(up, t.map(v => v * k))); } prev = up; return [p, prev, cross(t, prev)]; });
+      this.s = r < 2.3 ? 1 : 0; this.grid(seg, L, (u, _, i, j) => { const [p, a, b] = fr[j % n], q = u * Math.PI * 2, d = a.map((v, k) => v * Math.cos(q) + b[k] * Math.sin(q)); this.vert(p.map((v, k) => v + d[k] * r), d, C, M); }); this.s = 0; return this;
+    }
+    ring(x, y, z, R, r, col, mat, axis = 'z') { return this.tube(Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2, c = Math.cos(a) * R, s = Math.sin(a) * R; return axis === 'z' ? [x + c, y + s, z] : axis === 'x' ? [x, y + c, z + s] : [x + c, y, z + s]; }), r, col, mat, true); }
+    /* 布や曲面。f(u,v)→点、uv を渡すと文字が載る */
+    cloth(f, nu, nv, col, mat = 'cloth', uv) { const M = MAT[mat] || mat, e = .004; this.k++; return this.grid(nu, nv, (u, v) => { const p = f(u, v), n = nrm(cross(sub(f(Math.min(1, u + e), v), f(Math.max(0, u - e), v)), sub(f(u, Math.min(1, v + e)), f(u, Math.max(0, v - e))))); this.vert(p, n, lin(typeof col === 'function' ? col(u, v) : col), M, uv && [uv[0] + (uv[2] - uv[0]) * u, uv[1] + (uv[3] - uv[1]) * v]); }); }
+    /* 横から見た形を奥行方向に押し出す（車の前など）。poly=[[x,z],…] */
+    extrude(poly, y0, y1, col, mat = 'paint', r = 4) {
+      const C = lin(col), M = MAT[mat] || mat; this.k++; let P = poly; for (let k = 0; k < 2; k++) P = P.flatMap((p, i) => { const q = P[(i + 1) % P.length]; return [[p[0] * .8 + q[0] * .2, p[1] * .8 + q[1] * .2], [p[0] * .2 + q[0] * .8, p[1] * .2 + q[1] * .8]]; });
+      const n = P.length, area = P.reduce((s, p, i) => { const q = P[(i + 1) % n]; return s + p[0] * q[1] - q[0] * p[1]; }, 0) > 0 ? 1 : -1, N = P.map((p, i) => { const a = P[(i - 1 + n) % n], b = P[(i + 1) % n]; return nrm([(b[1] - a[1]) * area, -(b[0] - a[0]) * area]); });
+      const rows = [[y0, r, -1], [y0 + r * .3, r * .3, -.7], [y0 + r, 0, 0], [y1 - r, 0, 0], [y1 - r * .3, r * .3, .7], [y1, r, 1]];
+      this.grid(n, 5, (_, __, i, j) => { const k = i % n, [y, s, ny] = rows[j]; this.vert([P[k][0] - N[k][0] * s, y, P[k][1] - N[k][1] * s], [N[k][0], 0, N[k][1]], C, M); });
+      const mx = P.reduce((s, p) => s + p[0], 0) / n, mz = P.reduce((s, p) => s + p[1], 0) / n;
+      for (const [y, s] of [[y0, -1], [y1, 1]]) { this.k++; const o = this.vert([mx, y, mz], [0, s, 0], C, M), a = P.map((p, i) => this.vert([p[0] - N[i][0] * r, y, p[1] - N[i][1] * r], [0, s, 0], C, M)); a.forEach((q, i) => this.i.push(o, q, a[(i + 1) % n])); }
+      return this;
+    }
+    /* 上の開いた器 */
+    tray(x, y, z, w, d, h, t, col, mat, r = .8) { return this.box(x, y, z, w, d, t, col, mat, r).box(x, y, z, w, t, h, col, mat, r).box(x, y + d - t, z, w, t, h, col, mat, r).box(x, y, z, t, d, h, col, mat, r).box(x + w - t, y, z, t, d, h, col, mat, r); }
+  }
+
+  /* ---- 行列 ---- */
+  const mul = (a, b) => { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; };
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const look = (e, a, u) => { const z = nrm(sub(e, a)), x = nrm(cross(u, z)), y = cross(z, x); return new Float32Array([x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]); };
+  const persp = (f, as, n, r) => { const t = 1 / Math.tan(f / 2); return new Float32Array([t / as, 0, 0, 0, 0, t, 0, 0, 0, 0, (r + n) / (n - r), -1, 0, 0, 2 * r * n / (n - r), 0]); };
+  const ortho = (w, h, n, r) => new Float32Array([1 / w, 0, 0, 0, 0, 1 / h, 0, 0, 0, 0, -2 / (r - n), 0, 0, 0, -(r + n) / (r - n), 1]);
+  /* 置き場所。x,y,z と回転 a（度）と倍率 s */
+  const xf = (x = 0, y = 0, z = 0, a = 0, s = 1) => { const c = Math.cos(a * Math.PI / 180) * s, n = Math.sin(a * Math.PI / 180) * s; return [c, 0, n, 0, 0, s, 0, 0, -n, 0, c, 0, x, z, y, 1]; };
+
+  const VS = `#version 300 es
+layout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec3 c;layout(location=3) in vec4 m;layout(location=4) in vec2 t;
+layout(location=5) in mat4 M;layout(location=9) in vec4 a;layout(location=10) in float id;
+uniform mat4 VP;out vec3 P,N,C,L;out vec2 T;flat out vec4 K,A;flat out float I;
+void main(){vec4 w=M*vec4(p,1.);P=w.xyz;N=mat3(M)*n;C=c;K=m;L=p;T=t.x<0.?vec2(-1.):vec2(t.x,t.y+a.w);A=a;I=id;gl_Position=VP*w;}`;
+  /* 面の色。上・正面・横・下で決まった段に塗り分ける。光の計算はしない */
+  const FS = `#version 300 es
+precision highp float;in vec3 P,N,C,L;in vec2 T;flat in vec4 K,A;flat in float I;layout(location=0) out vec4 O;layout(location=1) out vec4 Q;
+uniform vec3 eye;uniform float night,dot_,fine;uniform sampler2D tex;
+float h1(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
+float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float band(float x,float a,float b){float w=fwidth(x)*.7+1e-4;return smoothstep(a-w,a+w,x)*(1.-smoothstep(b-w,b+w,x));}
+void main(){
+ if(A.x<.999){vec2 g=mod(gl_FragCoord.xy,dot_)-dot_*.5;if(length(g)>A.x*dot_*.72)discard;}
+ vec3 n=normalize(N),c=C;if(dot(n,eye-P)<0.)n=-n;int k=int(K.w+.5);float em=step(.01,K.z);
+ if(T.x>=0.){vec4 x=texture(tex,T);if(k==8){if(x.a<.5)discard;}else c=mix(C,x.rgb/max(x.a,.01),x.a);}
+ float ax=abs(n.x),az=abs(n.z);bool top=n.y>.62,side=!top&&ax>az*1.02;
+ if(fine>.5){
+  if(k==1&&T.x<0.){float r=(L.z+L.y*.8)/17.+.12*sin(L.x*.045+floor(L.z/22.)*2.),q=floor(r),s=step(.45,h1(vec2(q,floor(L.x/58.+h1(vec2(q,3.))*4.))));c*=1.-.13*s*band(fract(r),.47,.515);}
+ }
+ if(k==6){float q=vn(L.xz*.3+L.y*.2)*.7+vn(L.xz*.8)*.3;c=q>.6?vec3(1.,.80,.28):q>.47?vec3(.96,.42,.16):vec3(.23,.22,.23);em=q>.47?1.:0.;}
+ if(em<.5||k==3){if(top){if(ax>.3)c*=vec3(.87,.89,.93);else if(n.z<-.3)c*=.95;else c+=(1.-c)*.17;}else if(n.y<-.6)c*=vec3(.74,.77,.84);else if(side)c*=vec3(.80,.835,.89);else if(n.z<0.)c*=vec3(.93,.94,.97);}
+ vec3 dk=c*vec3(.30,.36,.44)+vec3(.05,.08,.11),wm=c*vec3(1.,.985,.94)+vec3(.012,.008,0);
+ c=mix(c,mix(mix(dk,wm,A.z),c,em*(k==3?A.z:1.)),night);
+ O=vec4(clamp(c,0.,1.),1);float i=A.x<.999?0.:I;Q=vec4(mod(i,256.)/255.,floor(i/256.)/255.,(mod(K.x,254.)+1.)/255.,(A.y>.5?1.:0.)*.5+(i>.5?(K.y>.5?.35:.2):0.));}`;
+  const VQ = `#version 300 es
+void main(){gl_Position=vec4(vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.,0,1);}`;
+  /* 線。外の輪郭は太く、物の境は中くらい、面の折れ目は細く、下の色を濃くした線で */
+  const FL = `#version 300 es
+precision highp float;precision highp int;uniform sampler2D c,i;uniform highp sampler2D d;uniform vec2 sz,nf;uniform float q,orth,thin,clearA;uniform vec3 ink,pick,bg;out vec4 O;
+ivec2 cl(vec2 p){return ivec2(clamp(p,vec2(0),sz-1.));}
+float z(vec2 p){float v=texelFetch(d,cl(p),0).r;return orth>.5?mix(nf.x,nf.y,v):nf.x*nf.y/(nf.y-v*(nf.y-nf.x));}
+bool soft(float a){return (a>.3&&a<.45)||a>.8;}
+bool seam(vec2 p,vec2 r,vec4 s){vec4 x=texelFetch(i,cl(r),0);return x.a>.1&&x.rg==s.rg&&abs(x.b-s.b)>.002&&distance(texelFetch(c,cl(r),0).rgb,texelFetch(c,cl(p),0).rgb)>.015;}
+void main(){vec2 p=gl_FragCoord.xy;vec4 s=texelFetch(i,cl(p),0);bool o=s.a>.1;float e1=0.,e2=0.,e3=0.,sel=0.,f=0.;float a=max(.6,.72*q*thin),b=max(.6,.5*q*thin),g=2.5*q;bool ss=soft(s.a);
+ for(int k=0;k<12;k++){float t=float(k)*.5236;vec2 v=vec2(cos(t),sin(t));
+  vec4 x=texelFetch(i,cl(p+v*a),0),y=texelFetch(i,cl(p+v*b),0),w=texelFetch(i,cl(p+v*g),0);
+  if((x.a>.1)!=o&&!(o?ss:soft(x.a)))e1=1.;if(y.a>.1&&o&&any(greaterThan(abs(y.rg-s.rg),vec2(.002)))&&!ss&&!soft(y.a))e2=1.;
+  x=texelFetch(i,cl(p+v*max(.6,a*.6)),0);if((x.a>.1)!=o?(o?ss:soft(x.a)):(o&&any(greaterThan(abs(x.rg-s.rg),vec2(.002)))&&(ss||soft(x.a))))f=1.;if(w.a>.6&&s.a<.6)sel=1.;}
+ vec3 col=o||texelFetch(c,cl(p),0).a>.5?texelFetch(c,cl(p),0).rgb:bg;float al=o?1.:max(texelFetch(c,cl(p),0).a,clearA);
+ if(o&&thin>.8){float z0=z(p),r=max(1.,.45*q);for(int k=0;k<2;k++){vec2 v=k==0?vec2(1,0):vec2(0,1);
+   if(seam(p,p+v,s))e3=1.;if(q>2.4&&seam(p,p-v,s))e3=1.;
+   vec4 m=texelFetch(i,cl(p+v*r),0),n=texelFetch(i,cl(p-v*r),0);if(m.rg==s.rg&&n.rg==s.rg&&abs(z(p+v*r)+z(p-v*r)-2.*z0)>.006*z0)e3=1.;}}
+ if(e3>0.)col=mix(col*vec3(.58,.61,.66),ink,.2);if(f>0.){col=mix(ink,vec3(.62,.70,.74),.46);al=1.;}if(e2>0.)col=ink;if(e1>0.){col=ink;al=1.;}if(sel>0.){col=pick;al=1.;}
+ O=vec4(col*al,al);}`;
+  const FC = `#version 300 es
+precision highp float;uniform sampler2D a;uniform vec2 s,o;out vec4 O;void main(){vec2 u=gl_FragCoord.xy/o*s,h=s/o*.25;O=(texture(a,u+h*vec2(-1,-1))+texture(a,u+h*vec2(1,-1))+texture(a,u+h*vec2(-1,1))+texture(a,u+h*vec2(1,1)))*.25;}`;
+
+  /* ---- 描く機械 ---- */
+  function create(canvas) {
+    const gl = canvas.getContext('webgl2', { antialias: false, alpha: true, premultipliedAlpha: true, preserveDrawingBuffer: true }); if (!gl) return null;
+    const prog = (v, f) => { const p = gl.createProgram(); for (const [t, s] of [[gl.VERTEX_SHADER, v], [gl.FRAGMENT_SHADER, f]]) { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(o)); gl.attachShader(p, o); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); const u = {}; for (let i = 0, n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS); i < n; i++) { const a = gl.getActiveUniform(p, i).name; u[a] = gl.getUniformLocation(p, a); } return { p, u }; };
+    const main = prog(VS, FS), edge = prog(VQ, FL), copy = prog(VQ, FC), empty = gl.createVertexArray(), text = gl.createTexture(), big = Math.min(4096, gl.getParameter(gl.MAX_TEXTURE_SIZE));
+    gl.bindTexture(gl.TEXTURE_2D, text); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    let W = 0, H = 0, w1 = 0, h1 = 0, G = null;
+    const tx = (w, h, f, lin) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, f, w, h); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, lin ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_MAG_FILTER, lin ? gl.LINEAR : gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
+    /* 画面より細かく描いてから縮め、線をなめらかにする。cap=描く点の数の上限 */
+    let css = 1;
+    function size(cw, ch, dpr = 1, cap = 5e6) {
+      const w = Math.max(2, Math.round(cw * dpr)), h = Math.max(2, Math.round(ch * dpr)), k = Math.min(dpr > 1.4 ? 1.5 : 2, Math.sqrt(cap / (w * h)), big / Math.max(w, h)), a = Math.round(w * k), b = Math.round(h * k); css = a / cw; if (w === W && h === H && a === w1 && b === h1) return; W = canvas.width = w; H = canvas.height = h; w1 = a; h1 = b;
+      if (G) { for (const t of G.t) gl.deleteTexture(t); gl.deleteFramebuffer(G.f); gl.deleteFramebuffer(G.g); } const t = [tx(a, b, gl.RGBA8), tx(a, b, gl.RGBA8), tx(a, b, gl.DEPTH_COMPONENT24), tx(a, b, gl.RGBA8, 1)], f = gl.createFramebuffer(), g = gl.createFramebuffer();
+      gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t[0], 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT1, gl.TEXTURE_2D, t[1], 0); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.TEXTURE_2D, t[2], 0); gl.drawBuffers([gl.COLOR_ATTACHMENT0, gl.COLOR_ATTACHMENT1]); gl.bindFramebuffer(gl.FRAMEBUFFER, g); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t[3], 0); G = { t, f, g };
+    }
+    const bufs = new Map(), inst = gl.createBuffer(); let tick = 0, batches = [];
+    function vao(m) { let b = bufs.get(m); if (b) { b.use = tick; return b; } const v = gl.createVertexArray(), vb = gl.createBuffer(), ib = gl.createBuffer(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW); [3, 3, 3, 4, 2].reduce((o, s, i) => { gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, s, gl.FLOAT, false, 60, o); return o + s * 4; }, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(m.i), gl.STATIC_DRAW); for (let i = 5; i < 11; i++) { gl.enableVertexAttribArray(i); gl.vertexAttribDivisor(i, 1); } gl.bindVertexArray(null); b = { v, vb, ib, c: m.i.length, use: tick }; bufs.set(m, b); return b; }
+    /* parts: [{m:形, x:行列, a:濃さ, hi:選択, lit:灯りの当たり方, ty:文字の段, flat:線を引かない, g:同じ物とみなす番号}] */
+    function upload(parts) { tick++; const g = new Map(); for (const p of parts) if ((p.a ?? 1) > .003) (g.get(p.m) || g.set(p.m, []).get(p.m)).push(p); const d = new Float32Array(parts.length * 21); let k = 0; batches = []; for (const [m, l] of g) { batches.push([vao(m), k, l.length]); for (const p of l) { d.set(p.x, k * 21); d.set([p.a ?? 1, p.hi || 0, p.lit || 0, p.ty || 0, p.flat ? 0 : k + 1], k * 21 + 16); k++; } }
+      gl.bindBuffer(gl.ARRAY_BUFFER, inst); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW);
+      if (bufs.size > 260) for (const [m, b] of bufs) if (b.use < tick - 200) { gl.deleteVertexArray(b.v); gl.deleteBuffer(b.vb); gl.deleteBuffer(b.ib); bufs.delete(m); } }
+    const toGL = p => [p[0], p[2], p[1]], bind = (l, t, k) => { gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(l, k); };
+    /* w: {parts, cam, look:{night,bg,ink}, clear:背景を塗るか, thin:線の細さ} */
+    function step(w) {
+      upload(w.parts); const c = w.cam, L = w.look, eye = toGL(c.eye), n = c.ortho ? 1 : c.near || 40, f = c.ortho ? c.far || 20000 : c.near ? 2000 : 6000, VP = mul(c.ortho ? ortho(c.ortho * W / H, c.ortho, n, f) : persp(c.fov, W / H, n, f), look(eye, toGL(c.at), toGL(c.up))); if (c.shift) for (let k = 0; k < 4; k++) VP[k * 4 + 1] += c.shift * VP[k * 4 + 3];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, G.f); gl.viewport(0, 0, w1, h1); gl.enable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); gl.useProgram(main.p); let u = main.u;
+      gl.uniformMatrix4fv(u.VP, false, VP); gl.uniform3fv(u.eye, eye); gl.uniform1f(u.night, L.night); gl.uniform1f(u.dot_, 7 * css); gl.uniform1f(u.fine, (w.thin || 1) > .8 ? 1 : 0); bind(u.tex, text, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, inst); for (const [b, k, q] of batches) { gl.bindVertexArray(b.v); for (let i = 0; i < 5; i++) gl.vertexAttribPointer(5 + i, 4, gl.FLOAT, false, 84, k * 84 + i * 16); gl.vertexAttribPointer(10, 1, gl.FLOAT, false, 84, k * 84 + 80); gl.drawElementsInstanced(gl.TRIANGLES, b.c, gl.UNSIGNED_INT, 0, q); }
+      gl.bindVertexArray(empty); gl.disable(gl.DEPTH_TEST); gl.bindFramebuffer(gl.FRAMEBUFFER, G.g); gl.useProgram(edge.p); u = edge.u; bind(u.c, G.t[0], 0); bind(u.i, G.t[1], 1); bind(u.d, G.t[2], 2); gl.uniform2f(u.sz, w1, h1); gl.uniform2f(u.nf, n, f); gl.uniform1f(u.q, css); gl.uniform1f(u.orth, c.ortho ? 1 : 0); gl.uniform1f(u.thin, w.thin || 1); gl.uniform1f(u.clearA, w.clear ? 1 : 0); gl.uniform3fv(u.ink, L.ink); gl.uniform3fv(u.pick, L.pick); gl.uniform3fv(u.bg, L.bg); gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.useProgram(copy.p); u = copy.u; bind(u.a, G.t[3], 0); gl.uniform2f(u.s, 1, 1); gl.uniform2f(u.o, W, H); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.activeTexture(gl.TEXTURE0);
+    }
+    return {
+      canvas, size, step,
+      setText(c) { gl.bindTexture(gl.TEXTURE_2D, text); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); },
+      still(w, ww, hh, dpr = 1, cap) { size(ww, hh, dpr, cap); step(w); const c = document.createElement('canvas'); c.width = W; c.height = H; c.getContext('2d').drawImage(canvas, 0, 0); return c; },
+      sync() { gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); }, lost: () => gl.isContextLost(),
+    };
+  }
+  return { Mesh, create, xf, nrm, sub, cross, look, persp, mul };
+})();
+/* 品物・テント・車の模型と、昼と夜の色。engine.js の寸法に合わせてつくる */
+const STALL = (() => {
+  const { Mesh, xf } = LIGHT, STEEL = '#d3dde1', INOX = '#bccad0', BLK = '#333f47', OAK = '#c9a473', PINE = '#e4d3b0', WHT = '#f2f4f2', RED = '#cf4236', BLU = '#3f86b8', GRY = '#a9b7be', YEL = '#f2b51d', GRN = '#2f7d4f', CARD = '#c39a68';
+  /* 決まった乱れ方をする数。毎回同じ形になる */
+  const rnd = s => () => (s = (s * 16807) % 2147483647) / 2147483647;
+  const food = (m, n, x, y, z, w, d, r, cols, seed = 7, mat = 'food', sq = .8) => { const q = rnd(seed); for (let i = 0; i < n; i++) m.ball(x + r + q() * (w - r * 2), y + r + q() * (d - r * 2), z + r * sq * (.7 + q() * .9), r * (.8 + q() * .4), cols[Math.floor(q() * cols.length)], mat, sq, 10); };
+  const table = (w, d, h, top, mat) => { const m = new Mesh(); m.box(0, 0, h - 3.4, w, d, 3.4, top, mat, 1.1).box(1, 1, h - 5.4, w - 2, d - 2, 2.2, '#9aa3a8', 'steel', .6); for (const x of [12, w - 12]) m.tube([[x, 6, h - 5], [x, 5, 3], [x, 7, 1.4], [x, d - 7, 1.4], [x, d - 5, 3], [x, d - 6, h - 5]], 1.5, GRY).tube([[x, 6, h * .55], [x, d - 6, h * .55]], .9, GRY); m.tube([[12, d / 2, h - 7], [w * .32, d / 2, h * .55]], .8, GRY).tube([[w - 12, d / 2, h - 7], [w * .68, d / 2, h * .55]], .8, GRY); return m; };
+  const trivet = (m, x, y, z, r) => { m.ring(x, y, z, r, .7, BLK, 'iron'); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .78; m.tube([[x + Math.cos(a) * r * 1.15, y + Math.sin(a) * r * 1.15, z], [x + Math.cos(a) * r * .3, y + Math.sin(a) * r * .3, z]], .8, BLK, 'iron'); } };
+  const flame = (m, x, y, z, r, n = 12) => { for (let i = 0; i < n; i++) { const a = i / n * 6.283; m.lathe(x + Math.cos(a) * r, y + Math.sin(a) * r, z, [[1.1, 0], [.9, 1.6], [0, 4.4]], i % 3 ? '#5a8cff' : '#ff9a3a', [.6, 0, 1.6, 0], 'z', 7); } };
+  const faucet = (m, x, y, z, h, l) => m.tube([[x, y, z], [x, y, z + h * .8], [x, y + l * .15, z + h * .97], [x, y + l * .5, z + h], [x, y + l * .85, z + h * .93], [x, y + l, z + h * .72]], 1.1, STEEL, 'chrome').cyl(x, y, z, 2.2, 2, STEEL, 'chrome');
+  const poly = (m, w, d, h, col) => { m.box(0, 0, 0, w, d, h, col, [.35, 0, 0, 0], 4); for (const z of [.3, .55]) m.box(-.4, 3, h * z, w + .8, d - 6, 2, col, [.35, 0, 0, 0], 1); m.tube([[w * .2, d / 2, h - 1], [w * .22, d / 2, h + 3], [w * .5, d / 2, h + 3.4], [w * .52, d / 2, h - 1]], 1.3, col, 'plastic'); };
+  const basin = (m, x, y, z, w, d, h) => { m.box(x, y, z - h, w, d, 1, '#8b9296', 'steel', .4); for (const [a, b, c, e] of [[x, y, w, 1], [x, y + d - 1, w, 1], [x, y, 1, d], [x + w - 1, y, 1, d]]) m.box(a, b, z - h, c, e, h, INOX, 'steel', .4); m.cyl(x + w / 2, y + d / 2, z - h + 1, 2.4, .5, '#555c60', 'chrome'); };
+  const sink = (n, w, d, h, r) => { const m = new Mesh(), g = 4, b = (w - g * (n + 1)) / n; for (const x of [2, w - 5]) for (const y of [2, d - 5]) m.box(x, y, 0, 3, 3, h - 3, STEEL, 'steel', .8); m.box(0, 0, h - 3, w, 8, 3, STEEL, 'steel', 1).box(0, d - g, h - 3, w, g, 3, STEEL, 'steel', 1); for (let i = 0; i <= n; i++) m.box(i * (b + g), 6, h - 3, g, d - 8, 3, STEEL, 'steel', 1); for (let i = 0; i < n; i++) { basin(m, g + i * (b + g), 8, h - 1, b, d - 8 - g, 17); faucet(m, g + i * (b + g) + b / 2, 4, h, r || 11, 13); } m.box(0, 0, h, w, 1.6, 7, STEEL, 'steel', .6); return m; };
+
+  const M = {
+    desk: () => table(180, 60, 70, PINE, 'wood'), mini: () => table(90, 60, 70, PINE, 'wood'),
+    work: () => { const m = new Mesh(); m.box(0, 0, 77, 120, 50, 3, STEEL, 'steel', .9).box(2, 2, 22, 116, 46, 2, INOX, 'steel', .6); for (const x of [2, 114]) for (const y of [2, 44]) m.box(x, y, 0, 4, 4, 77, STEEL, 'steel', 1); return m; },
+    stove: () => { const m = new Mesh(); m.box(0, 0, 2, 50, 38, 11, INOX, 'steel', 1.4).box(2, 2, 13, 46, 34, .8, BLK, 'paint', .4).cyl(25, 19, 13.5, 7, 2, '#3a3f43', 'iron'); flame(m, 25, 19, 15, 7.6); trivet(m, 25, 19, 20, 15); for (const x of [14, 36]) m.cyl(x, 38, 7.5, 2.3, 2, BLK, 'plastic', 'y'); return m; },
+    cass: () => { const m = new Mesh(); m.box(0, 0, 0, 35, 29, 8, '#30363b', 'paint', 2).cyl(13, 14, 8, 5, 1.5, '#3a3f43', 'iron'); flame(m, 13, 14, 9, 5.4, 10); trivet(m, 13, 14, 13.5, 11); m.box(25.5, 1, 7.4, 9, 27, 3, '#c8ccd0', 'paint', 1.4).cyl(30, 29, 4.5, 2.2, 1.6, RED, 'plastic', 'y'); return m; },
+    grid: () => { const m = new Mesh(); m.box(0, 0, 4, 70, 44, 11, INOX, 'steel', 1.4); for (const x of [3, 63]) for (const y of [3, 37]) m.cyl(x + 2, y + 2, 0, 2, 4, BLK, 'rubber'); m.box(3, 43.4, 6, 64, .8, 3, '#ff7a20', [.6, 0, 1.5, 0], .3).tray(1, 1, 15, 68, 42, 6, 1.4, '#39454b', 'iron'); const q = rnd(11); for (let i = 0; i < 26; i++) { const x = 9 + q() * 24, y = 9 + q() * 24, a = q() * 6; m.tube([0, 1, 2, 3, 4].map(k => [x + Math.cos(a + k * .7) * 5, y + Math.sin(a + k * .9) * 4, 17.2 + q() * 3.4]), .75, ['#a5621f', '#8a4d16', '#b87830'][i % 3], 'food', false, 6); } food(m, 9, 8, 8, 18, 28, 28, 2, ['#5f9a3c', '#c7d79a', '#b9232c'], 5); for (let i = 0; i < 4; i++) m.cyl(46 + (i % 2) * 13, 14 + Math.floor(i / 2) * 15, 16.4, 5.6, 2, '#b06a2a', 'food'); m.box(37, 6, 17, 7, 9, .7, STEEL, 'chrome', .3).tube([[40.5, 14, 17.6], [40.5, 26, 22], [40.5, 33, 24]], .9, OAK, 'wood'); return m; },
+    fry: () => { const m = new Mesh(); m.tray(0, 0, 0, 35, 43, 28, 1.4, INOX, 'steel', 1).box(0, 36, 2, 35, 7, 24, INOX, 'steel', 1.2).box(2, 2, 21, 31, 33, 1, '#c98613', [.05, .2, 0, 0], .3); food(m, 13, 5, 6, 20.5, 25, 25, 3.6, ['#b5641c', '#c97a26', '#9a4f14'], 3); m.ring(17.5, 18, 27.5, 13, .5, STEEL, 'chrome'); for (let i = 0; i < 12; i++) { const a = i / 12 * 6.283; m.tube([[17.5 + Math.cos(a) * 13, 18 + Math.sin(a) * 13, 27.5], [17.5 + Math.cos(a) * 11, 18 + Math.sin(a) * 11, 21]], .3, STEEL, 'chrome', false, 5); } m.tube([[17.5, 30, 28], [17.5, 38, 31.5], [17.5, 46, 32.5]], 1.3, BLK, 'plastic').cyl(9, 43, 13, 2.6, 2, BLK, 'plastic', 'y').ball(25, 43.4, 13, 1.1, '#ff5a30', [.4, 0, 1.6, 0]); return m; },
+    char: () => { const m = new Mesh(); for (const x of [6, 70]) m.box(x, 4, 0, 5, 27, 4, BLK, 'iron'); m.tray(0, 0, 3, 80, 35, 16, 2, '#39454b', 'iron').box(2.5, 2.5, 8, 75, 30, 4, '#3a3230', 'coal', 1); const q = rnd(23); m.hush(() => { for (let i = 0; i < 24; i++) m.box(4 + q() * 68, 4 + q() * 24, 10 + q() * 2, 5 + q() * 3, 3 + q() * 2, 2 + q(), '#39363a', 'coal', 1.1); }); for (const y of [7, 27]) m.box(0, y, 18.6, 80, 1.4, 1.4, STEEL, 'steel', .4); for (let i = 0; i < 9; i++) { const x = 7.5 + i * 8.2; m.tube([[x, 2, 21.4], [x, 38, 21.4]], .42, '#e3c48c', 'wood', false, 6); for (let k = 0; k < 4; k++) m.ball(x, 8 + k * 5.4, 21.5, 2.9, ['#d6a05b', '#b5793f', '#a5683a'][(i * 2 + k) % 3], 'food', .8, 10); } return m; },
+    plate: () => { const m = new Mesh(); m.box(0, 0, 0, 50, 35, 7, '#b5383c', 'paint', 3).box(3, 3, 7, 44, 29, 1.2, '#1f2123', 'iron', .6); for (const [x, y] of [[14, 11], [35, 11], [24, 23]]) m.cyl(x, y, 8, 6.4, 1.6, '#c98a45', 'food').cyl(x, y, 9.5, 5.4, .3, '#8a4f1e', 'food'); m.box(48, 13, 3, 5, 9, 2.5, BLK, 'plastic'); return m; },
+    warm: () => { const m = new Mesh(); m.box(0, 0, 0, 45, 34, 8, INOX, 'steel', 1.2).box(0, 0, 40, 45, 34, 5, INOX, 'steel', 1.2).box(3, 3, 39, 39, 28, 1, '#ffd9a0', [.6, 0, 2.2, 0], .4).box(1, 1, 8, 43, 1.2, 32, '#e8e2d4', 'steel', .4); for (const x of [1, 42]) for (const y of [1, 31]) m.box(x, y, 8, 2, 2, 32, STEEL, 'steel', .5); m.box(2, 2, 23, 41, 30, .8, STEEL, 'steel', .3); food(m, 10, 3, 4, 8.5, 39, 26, 4, ['#f0e2c4', '#e8d3a8'], 9, 'food', .75); food(m, 9, 3, 4, 24, 39, 26, 3.8, ['#c98438', '#b56d25'], 4, 'food', .75); return m; },
+    heat: () => { const m = new Mesh(); m.cyl(22, 22, 0, 21, 3, '#3a3f44', 'paint').cyl(22, 22, 3, 15, 8, WHT, 'paint').cyl(22, 22, 11, 10, 26, '#ff7a28', [.5, 0, 1.4, 0]).cyl(22, 22, 37, 13, 3, STEEL, 'steel').cyl(22, 22, 40, 9, 5, '#30353a', 'paint'); for (const z of [17, 24, 31]) m.ring(22, 22, z, 11.4, .6, STEEL, 'chrome'); for (const z of [14, 34, 52]) m.ring(22, 22, z, 20, .7, STEEL, 'chrome'); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; m.tube([[22 + Math.cos(a) * 20, 22 + Math.sin(a) * 20, 2], [22 + Math.cos(a) * 20, 22 + Math.sin(a) * 20, 52]], .7, STEEL, 'chrome', false, 6); } return m; },
+    lp: () => { const m = new Mesh(); m.lathe(17, 17, 0, [[12, 0], [13, .6], [13, 4], [11, 5], [14.2, 7], [15.6, 11], [15.8, 14], [15.8, 50], [15, 56], [12.4, 61], [8, 64], [4, 65.4], [0, 65.6]], '#aab1b5', 'paint').lathe(17, 17, 0, [[15.9, 34], [16, 34.4], [16, 41.6], [15.9, 42]], '#e9ebea', 'paint'); m.grid; for (const a of [0, 1.57, 3.14, 4.71]) m.tube([0, 1, 2, 3, 4].map(k => { const t = a + (k - 2) * .3; return [17 + Math.cos(t) * 9.4, 17 + Math.sin(t) * 9.4, 80]; }), 1.1, '#9aa2a7', 'paint').tube([[17 + Math.cos(a - .6) * 9.4, 17 + Math.sin(a - .6) * 9.4, 62], [17 + Math.cos(a - .6) * 9.4, 17 + Math.sin(a - .6) * 9.4, 80]], 1.1, '#9aa2a7', 'paint'); m.cyl(17, 17, 65, 2.6, 7, '#c79a3a', 'chrome').cyl(17, 17, 73, 4.2, 2.4, '#2f7a4c', 'plastic').tube([[19, 18, 69], [26, 24, 68], [32, 31, 56], [33, 34, 38], [31, 34, 20], [30, 33, 6]], .9, '#c8541f', 'rubber'); return m; },
+    gen: () => { const m = new Mesh(); for (const x of [4, 45]) m.box(x, 4, 0, 6, 32, 3, BLK, 'rubber'); m.box(2, 2, 3, 51, 36, 28, '#d2473b', 'paint', 6).box(6, 3, 27, 43, 34, 10, '#d2473b', 'paint', 5).tube([[9, 20, 34], [11, 20, 43], [18, 20, 44.5], [37, 20, 44.5], [44, 20, 43], [46, 20, 34]], 2.1, BLK, 'plastic'); m.box(6, 37, 8, 24, 1.4, 18, '#1d2023', 'plastic', .6); for (const x of [12, 23]) m.cyl(x, 38, 14, 3.4, 1, '#dfe3e5', 'plastic', 'y'); m.box(9, 38, 21, 7, .8, 3, '#7ef0a0', [.5, 0, 1.2, 0], .2); for (let i = 0; i < 6; i++) m.box(35, 37.4, 9 + i * 3, 13, 1, 1.4, '#1d2023', 'plastic', .3); return m; },
+    can: () => { const m = new Mesh(); m.box(0, 1, 0, 35, 17, 27, RED, 'paint', 3); for (const s of [1, -1]) m.tube([[6, 18.2, s > 0 ? 5 : 22], [29, 18.2, s > 0 ? 22 : 5]], 1, '#a5121a', 'paint'); m.tube([[7, 9.5, 26], [8, 9.5, 31], [20, 9.5, 31], [21, 9.5, 26]], 1.4, RED, 'paint').cyl(28, 9.5, 26, 3.2, 5, '#caa54a', 'chrome'); return m; },
+    batt: () => { const m = new Mesh(); m.box(0, 0, 0, 35, 24, 20, '#33393e', 'plastic', 3).tube([[5, 12, 19], [6, 12, 24], [29, 12, 24], [30, 12, 19]], 1.5, '#e8792a', 'plastic').box(3, 23.6, 11, 12, 1, 6, '#8fe8ff', [.4, 0, 1.3, 0], .3); for (const x of [20, 28]) m.cyl(x, 23.8, 12, 2.8, .8, '#d9dddf', 'plastic', 'y'); return m; },
+    lamp: () => { const m = new Mesh(); m.cyl(12, 12, 0, 8, 2.4, BLK, 'paint').tube([[12, 12, 2], [12, 12, 44]], .9, BLK, 'paint').lathe(12, 12, 0, [[2, 58], [4, 57], [11, 46], [11.6, 45.4], [10.6, 45.4], [3.4, 55.4]], '#e9e2d2', 'paint').ball(12, 12, 47, 4.6, '#ffdca0', [.5, 0, 5, 0], 1); return m; },
+    ext: () => { const m = new Mesh(); m.lathe(12, 12, 0, [[0, 0], [8.4, 0], [9.2, .8], [9.4, 3], [9.4, 36], [8.8, 40], [6.6, 43.4], [3.4, 45], [3, 47], [0, 47]], '#cf4236', 'paint').lathe(12, 12, 0, [[9.5, 15], [9.56, 15.4], [9.56, 28.6], [9.5, 29]], '#f4f1e6', 'plastic'); m.box(9.6, 9, 46, 5, 6, 4.6, BLK, 'plastic', 1).tube([[12, 13, 50.4], [12, 20, 52.4], [12, 25, 50]], 1, BLK, 'plastic').tube([[12, 13, 53.2], [12, 20, 56], [12, 26, 54.6]], 1, BLK, 'plastic').ring(8.4, 11, 53, 2, .45, '#f2c81d', 'plastic', 'x').tube([[15, 11, 48.4], [20, 11, 46], [23, 11.6, 38], [23, 12, 26], [22.4, 12, 16]], 1.1, '#17191b', 'rubber').lathe(22.3, 12, 7, [[2.3, 0], [1.2, 9.5]], '#17191b', 'rubber'); return m; },
+    tank: () => { const m = new Mesh(); poly(m, 40, 32, 40, '#dfe9ec'); m.cyl(31, 16, 39, 4, 4, '#1c6fc9', 'plastic').cyl(20, 32, 6, 2, 3, '#1c6fc9', 'plastic', 'y').cyl(20, 34, 2.6, 1.2, 4, '#1c6fc9', 'plastic'); return m; },
+    waste: () => { const m = new Mesh(); poly(m, 40, 32, 40, '#8b979c'); m.cyl(31, 16, 39, 4, 4, '#3a4046', 'plastic').tube([[31, 16, 42], [31, 12, 45], [31, 4, 45]], 1.6, '#565f65', 'rubber'); return m; },
+    wash: () => { const m = new Mesh(); m.box(5, 4, 0, 40, 32, 68, WHT, 'paint', 2).box(24.6, 35.6, 4, .8, .8, 60, '#c9c7bf', 'paint', .2); for (const x of [20, 28]) m.box(x, 36, 40, 1.4, 1.4, 9, STEEL, 'chrome', .5); m.box(0, 0, 68, 50, 6, 4, WHT, 'paint', 1.4).box(0, 36, 68, 50, 4, 4, WHT, 'paint', 1.4).box(0, 4, 68, 7, 34, 4, WHT, 'paint', 1.4).box(43, 4, 68, 7, 34, 4, WHT, 'paint', 1.4); basin(m, 7, 6, 70, 36, 30, 10); faucet(m, 25, 4, 72, 17, 13); m.cyl(43.5, 7, 72, 2.6, 9, '#7fc7b2', 'plastic').cyl(43.5, 7, 81, .8, 3, WHT, 'plastic').box(42, 6, 84, 3, 5, 1.4, WHT, 'plastic', .5); return m; },
+    sink: () => sink(2, 90, 50, 80), sink1: () => sink(1, 90, 50, 80), sink3: () => sink(3, 90, 50, 80),
+    fridge: () => { const m = new Mesh(); m.box(0, 0, 3, 60, 56, 147, INOX, 'steel', 1.6).box(1, 55, 6, 58, 4, 86, STEEL, 'steel', 1.4).box(1, 55, 94, 58, 4, 54, STEEL, 'steel', 1.4).tube([[7, 58, 60], [7, 62, 62], [7, 62, 86], [7, 58, 88]], 1, STEEL, 'chrome').tube([[7, 58, 98], [7, 62, 100], [7, 62, 118], [7, 58, 120]], 1, STEEL, 'chrome').box(40, 58.6, 136, 11, .8, 5, '#9fe6ff', [.5, 0, 1, 0], .2); for (const x of [4, 50]) m.box(x, 4, 0, 6, 48, 3, BLK, 'rubber'); return m; },
+    pail: () => { const m = new Mesh(); m.lathe(17, 17, 0, [[0, 0], [11, 0], [11.6, .6], [15, 29], [16, 29.4], [16, 30.6], [14.4, 30.6], [11, 2], [0, 1.6]], '#2f7fc4', 'plastic').tube(Array.from({ length: 11 }, (_, i) => { const a = i / 10 * Math.PI; return [17 + Math.cos(a) * 16, 17 + Math.sin(a) * 14, 29 - Math.sin(a) * 5]; }), .5, STEEL, 'chrome', false, 6).cyl(17, 17, 9, 11.8, .5, '#6f8f93', 'glass'); return m; },
+    soap: () => { const m = new Mesh(); m.lathe(10, 10, 0, [[0, 0], [5.6, 0], [6.4, 1], [6.4, 13], [5, 16], [2.6, 17.4], [2.6, 19], [0, 19]], '#f3f6f4', [.3, 0, 0, 0]).lathe(10, 10, 0, [[6.46, 4], [6.5, 4.2], [6.5, 11], [6.46, 11.2]], '#2a9d8f', 'plastic').cyl(10, 10, 19, 1, 3.4, WHT, 'plastic').box(8.4, 8.6, 22, 3.2, 8, 1.8, WHT, 'plastic', .8); return m; },
+    cool: () => { const m = new Mesh(); m.box(1, 1, 0, 63, 38, 32, '#488bb0', 'plastic', 3.4).box(0, 0, 32, 65, 40, 8, '#f0efe8', 'plastic', 3).box(4, 3, 39, 57, 34, 2, '#e4e3da', 'plastic', 1).box(28, 38.6, 26, 9, 2, 9, '#f0efe8', 'plastic', .9).tube([[1, 9, 24], [-1, 11, 21], [-1, 29, 21], [1, 31, 24]], 1.3, WHT, 'plastic').tube([[64, 9, 24], [66, 11, 21], [66, 29, 21], [64, 31, 24]], 1.3, WHT, 'plastic'); return m; },
+    bin: () => { const m = new Mesh(); m.box(3, 3, 0, 34, 34, 50, '#589b79', 'plastic', 3).box(1, 1, 49, 38, 38, 5, '#4a8a69', 'plastic', 2).box(4, 3, 53, 32, 34, 9, '#4a8a69', 'plastic', 4).box(9, 36, 54, 22, 1.6, 6, '#1f4a32', 'plastic', .7); return m; },
+    box: () => { const m = new Mesh(); m.box(0, 0, 0, 58, 38, 30, CARD, 'matte', .8).box(26, -.1, 0, 7, 38.3, 30.2, '#d8bd90', 'plastic', .3).box(5, 3, 30.2, 46, 32, 24, '#b98f5c', 'matte', .8).box(24, 2.9, 30.2, 7, 32.2, 24.2, '#d8bd90', 'plastic', .3).box(40, 38, 12, 11, .3, 9, '#f2efe4', 'matte', .1); return m; },
+    shelf: () => { const m = new Mesh(); for (const x of [1, 86]) for (const y of [1, 36]) m.box(x, y, 0, 3, 3, 120, '#6b4a2c', 'wood', .7); for (const z of [8, 45, 82, 116]) m.box(0, 0, z, 90, 40, 2.6, OAK, 'wood', .7); food(m, 6, 6, 6, 47, 34, 28, 5, ['#e9e2d4', '#8fa7a0', '#c98a6a'], 8, 'paint'); for (let i = 0; i < 7; i++) m.box(48 + i * 5, 8, 47.6, 4, 20, 22 + (i * 7) % 6, ['#3b5b7a', '#a43d34', '#d9b45a', '#54745a'][i % 4], 'matte', .5); for (const x of [8, 34, 60]) m.lathe(x + 10, 20, 84.6, [[0, 0], [6, 0], [8, 6], [7, 13], [4, 16], [4.6, 19], [3.6, 19], [3, 15]], ['#7f9ba6', '#d8cfc0', '#8a5a3c'][x % 3], 'paint'); m.tray(6, 5, 10.6, 36, 30, 16, 1.6, '#b9935c', 'wood').tray(48, 5, 10.6, 36, 30, 16, 1.6, '#b9935c', 'wood'); return m; },
+    chair: () => { const m = new Mesh(); for (const x of [2, 38]) m.tube([[x, 38, 1], [x, 26, 22], [x, 10, 46], [x, 3, 62], [x, 2, 74]], 1.2, STEEL, 'chrome').tube([[x, 3, 1], [x, 14, 20], [x, 34, 40]], 1.2, STEEL, 'chrome'); m.tube([[2, 38, 1.2], [38, 38, 1.2]], 1.2, STEEL, 'chrome').tube([[2, 3, 1.2], [38, 3, 1.2]], 1.2, STEEL, 'chrome').box(2, 6, 39, 36, 33, 4, '#2d5f94', 'cloth', 1.8).box(3, .6, 56, 34, 3.4, 18, '#2d5f94', 'cloth', 1.6); return m; },
+    board: () => { const m = new Mesh(), f = (y0, y1, s) => { for (const x of [1, 46]) m.tube([[x + 1.5, y0, 1], [x + 1.5, y1, 88]], 1.7, '#7a5230', 'wood', false, 8); for (const t of [.12, .97]) m.tube([[1, y0 + (y1 - y0) * t, 88 * t], [49, y0 + (y1 - y0) * t, 88 * t]], 1.7, '#7a5230', 'wood', false, 8); m.cloth((u, v) => { const t = .97 - v * .85; return [3 + u * 44, y0 + (y1 - y0) * t + s, 88 * t]; }, 2, 2, '#1f2b26', 'matte'); }; f(36, 21, .3); f(4, 19, -.3); const q = rnd(31); for (let i = 0; i < 6; i++) { const t = .84 - i * .11, w = 14 + q() * 18; m.tube([[25 - w / 2, 36 - 15 * t + .9, 88 * t], [25 + w / 2, 36 - 15 * t + .9, 88 * t]], i ? .5 : 1, i ? '#e6e4da' : YEL, 'matte', false, 5); } return m; },
+    reji: () => { const m = new Mesh(); m.box(0, 0, 0, 35, 29, 8, '#2b3034', 'plastic', 1.4).box(2, 28.4, 1.6, 31, 1, 5, '#3b4247', 'plastic', .4).tube([[17.5, 10, 8], [17.5, 8, 16]], 1.6, STEEL, 'steel'); m.cloth((u, v) => [5 + u * 25, 12.4 - (1 - v) * 7, 11 + (1 - v) * 16], 1, 1, '#d6ecf4', [.12, 0, .55, 0]).cloth((u, v) => [4 + u * 27, 12 - (1 - v) * 7.6, 10 + (1 - v) * 18], 1, 1, '#17191b', 'plastic'); return m; },
+    goods: () => { const m = new Mesh(); for (const [x, c, s] of [[0, ['#c32a2a', '#d4483a'], 5], [20.4, ['#e8a11d', '#f0b93a'], 8], [40.8, ['#6d9a37', '#89b04a'], 12]]) { m.tray(x, 0, 0, 19.2, 34, 9, 1.1, PINE, 'wood', .4); food(m, 15, x + 1, 1, 4, 17, 32, 3.7, c, s, [.3, 0, 0, 0], .95); } return m; },
+    hatch: (col = 1) => new Mesh().box(0, -6, 0, 150, 18, 2.6, OAK, 'wood', .8).cloth((u, v) => [u * 150, 11 + v * 3, 1 - v * (10 + Math.abs(Math.sin(u * 8 * Math.PI)) * 5)], 64, 2, u => Math.floor(u * 7.999) % 2 ? '#f3efe4' : Z.CLOTH[col][1]), door: () => { const m = new Mesh(); m.box(0, -.8, 0, 70, 11.6, 178, '#b9c0c2', 'paint', 1.6).box(9, -1.6, 98, 52, 13.2, 64, '#4b6672', 'glass', 2).box(60, -4, 80, 3, 18, 12, BLK, 'plastic', 1); return m; },
+    fan: () => { const m = new Mesh(); m.box(0, -.8, 0, 40, 11.6, 40, '#aeb6b9', 'steel', 1.6).cyl(20, 9.6, 20, 17, 1.6, '#2f363a', 'plastic', 'y').cyl(20, 10.6, 20, 4, 2.4, '#d6dadb', 'plastic', 'y'); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; m.tube([[20 + Math.cos(a) * 3, 11.4, 20 + Math.sin(a) * 3], [20 + Math.cos(a + .3) * 13, 11.4, 20 + Math.sin(a + .3) * 13]], 2, '#aab2b6', 'plastic', false, 6); } for (const r of [9, 16]) m.ring(20, 13, 20, r, .5, STEEL, 'chrome', 'y'); return m; },
+  };
+  const cache = new Map(), memo = (k, f) => { if (!cache.has(k)) { if (cache.size > 220) cache.delete([...cache.keys()].find(q => q.startsWith('~'))); cache.set(k, f()); } return cache.get(k); };
+  const item = (p, col) => { const k = p.t === 'sink' && (p.o === 0 || p.o === 2) ? 'sink' + (p.o + 1) : p.t; return k === 'hatch' && col != null ? memo('ih' + col, () => M.hatch(col)) : memo('i' + k, () => M[k]()); };
+
+  /* ---- まわりの物 ---- */
+  const EAVE = 212;
+  const frame = (W, D) => memo(`~f${W},${D}`, () => { const m = new Mesh(), g = '#dce5e8'; for (const [x, y] of [[2, 2], [W - 2, 2], [2, D - 2], [W - 2, D - 2]]) m.tube([[x, y, 1], [x, y, EAVE]], 1.9, g, 'paint', false, 10).box(x - 5, y - 5, 0, 10, 10, 1.4, GRY, 'steel', .5).cyl(x, y, EAVE - 34, 3, 5, '#2b3034', 'plastic');
+    const lat = (a, b) => { const n = Math.max(2, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 74)), q = (t, z) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, z]; for (let i = 0; i < n; i++) m.tube([q(i / n, EAVE - 1), q((i + 1) / n, EAVE - 26)], .85, g, 'paint', false, 6).tube([q(i / n, EAVE - 26), q((i + 1) / n, EAVE - 1)], .85, g, 'paint', false, 6); }; lat([2, 2], [W - 2, 2]); lat([2, 2], [2, D - 2]); lat([W - 2, 2], [W - 2, D - 2]); return m; });
+  const roof = (W, D, col) => memo(`~r${W},${D},${col}`, () => { const m = new Mesh(), o = 5, P = [[-o, -o], [W + o, -o], [W + o, D + o], [-o, D + o]], ap = [W / 2, D / 2, EAVE + Math.min(W, D) * .27 + 6], c = Z.CLOTH[col][1];
+    for (let i = 0; i < 4; i++) { const a = P[i], b = P[(i + 1) % 4], n = Math.max(3, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 30));
+      m.cloth((u, v) => { const x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u, s = Math.sin(v * Math.PI) * 9 + Math.sin(u * Math.PI) * (1 - v) * 3.4; return [x + (ap[0] - x) * v, y + (ap[1] - y) * v, EAVE + 2 + (ap[2] - EAVE - 2) * v - s]; }, 18, 12, c);
+      m.cloth((u, v) => { const x = a[0] + (b[0] - a[0]) * u, y = a[1] + (b[1] - a[1]) * u, k = Math.abs(Math.sin(u * n * Math.PI)), f = Math.sin(u * n * 6.283) * v * 1.6, nx = (b[1] - a[1]), ny = -(b[0] - a[0]), l = Math.hypot(nx, ny); return [x + nx / l * f, y + ny / l * f, EAVE + 2 - Math.sin(u * Math.PI) * 3.4 - v * (13 + k * 10)]; }, n * 8, 3, u => Math.floor(u * n * .9999) % 2 ? '#f3efe4' : c); }
+    for (const p of P) m.tube([0, .25, .5, .75, 1].map(v => [p[0] + (ap[0] - p[0]) * v, p[1] + (ap[1] - p[1]) * v, EAVE + 2.6 + (ap[2] - EAVE - 2) * v - Math.sin(v * Math.PI) * 9]), .9, c, 'cloth', false, 6); m.ball(ap[0], ap[1], ap[2] + 1, 3, c, 'cloth', .8); return m; });
+  /* 灯り：屋根の中から下がる電球 */
+  const bulb = (W, D, z) => memo(`~b${W},${D},${z}`, () => new Mesh().tube([[W / 2, D / 2, z + 34], [W / 2, D / 2, z + 10]], .5, BLK, 'rubber', false, 5).cyl(W / 2, D / 2, z + 6, 2.2, 5, BLK, 'plastic').ball(W / 2, D / 2, z, 6.4, '#ffe6a0', [.5, 0, 9, 0], 1.05));
+  /* 夜だけ、販売口の上にともる小さな電球 */
+  const beads = w => memo(`~e${w}`, () => { const m = new Mesh(), n = Math.max(3, Math.round(w / 38)); for (let i = 0; i < n; i++) { const x = w * (i + .5) / n; m.cyl(x, 63, -26, 1.5, 7, BLK, 'plastic').ball(x, 63, -30, 5, '#ffe6a0', [.5, 0, 9, 0], 1.05); } return m; });
+  const banner = W => memo('~n' + W, () => { const w = Math.min(W - 26, 250), h = w / 7.4, x = (W - w) / 2; return new Mesh().cloth((u, v) => [x + u * w, Math.sin(u * 9) * .8 * v + Math.sin(u * 3.1) * .7, EAVE - 19 - v * h], 30, 5, '#ffffff', [.95, 0, .35, 3], [0, 0, 1, 1 / 64]).box(x, -1, EAVE - 19.5, w, 1.4, 1.4, OAK, 'wood', .5); });
+  /* のぼり旗。押すと店の名前を決められる */
+  const flag = () => memo('flag', () => { const m = new Mesh(), H = 226; m.lathe(0, 0, 0, [[0, 0], [15, 0], [16, 1], [15, 6], [6, 9], [2.4, 12], [2.4, 15]], '#e9ebea', 'plastic').tube([[0, 0, 8], [0, 0, H]], 1.1, '#f0f1ee', 'plastic', false, 8).tube([[-2, 0, H - 4], [47, 0, H - 4]], .9, '#f0f1ee', 'plastic', false, 8); m.cloth((u, v) => [2 + u * 44, Math.sin(u * 3.4 + v * 5) * 2.6 * u * (.4 + v), H - 5 - v * 165], 10, 30, '#ffffff', [.95, 0, .12, 3], [0, .1, 45 / 165 * 1.6, .9]); return m; });
+  const dash = (W, D) => memo(`~d${W},${D}`, () => { const m = new Mesh(), l = 22, seg = (x0, y0, x1, y1) => { const L = Math.hypot(x1 - x0, y1 - y0), n = Math.round(L / 40); for (let i = 0; i < n; i++) { const t = (i + .5) / n, x = x0 + (x1 - x0) * t, y = y0 + (y1 - y0) * t; x1 !== x0 ? m.box(x - l / 2, y - 1, 0, l, 2, .3, '#84959e', [.6, 0, 1, 0], .1) : m.box(x - 1, y - l / 2, 0, 2, l, .3, '#84959e', [.6, 0, 1, 0], .1); } }; seg(0, 0, W, 0); seg(0, D, W, D); seg(0, 0, 0, D); seg(W, 0, W, D); return m; });
+  /* 区画の大きさ。地面に、線と数字だけで示す */
+  const plot = (W, D) => memo(`~p${W},${D}`, () => { const m = new Mesh(), c = '#84959e', e = [.6, 0, 1, 0]; for (const [x, y, w, d] of [[0, -.8, W, 1.6], [0, D - .8, W, 1.6], [-.8, 0, 1.6, D], [W - .8, 0, 1.6, D]]) m.box(x, y, 0, w, d, .3, c, e, .1); return m; });
+  const tag = (row, w = 80, col = '#697e8a') => memo(`tag${row},${w},${col}`, () => new Mesh().cloth((u, v) => [(u - .5) * w, (v - .5) * w / 4, .3], 1, 1, col, [0, 0, 1, 8], [0, (136 + row * 70) / 4096, .25, (200 + row * 70) / 4096]));
+  /* まだ見ていない店の目印。前の店に隠れないよう、上に浮かべる */
+  const balloon = () => memo('balloon', () => new Mesh().tube([[0, 0, 0], [2, 0, 40], [0, 0, 84]], 1, '#f4f1e6', 'plastic', false, 5).lathe(0, 0, 0, [[0, 82], [4, 86], [12, 96], [22, 112], [27, 128], [26, 142], [18, 154], [8, 160], [0, 161]], '#ff6a13', [.3, 0, 1.1, 0]));
+  /* 選んでいる物の置き場所。床の上の点線 */
+  const ringMark = (w, d) => memo(`~s${w},${d}`, () => { const m = new Mesh(), g = 5, c = '#007fa8', e = [.6, 0, 1, 0], ln = (x0, y0, L, h) => { const n = Math.max(2, Math.round(L / 13)); for (let i = 0; i < n; i++) { const a = L * i / n, l = L / n * .6; h ? m.box(x0 + a, y0 - .8, 0, l, 1.6, .4, c, e, .1) : m.box(x0 - .8, y0 + a, 0, 1.6, l, .4, c, e, .1); } }; ln(-g, -g, w + g * 2, 1); ln(-g, d + g, w + g * 2, 1); ln(-g, -g, d + g * 2, 0); ln(w + g, -g, d + g * 2, 0); return m; });
+
+  /* ---- キッチンカー ---- */
+  const FL = 50, TOP = 246;
+  const chassis = (L, w) => memo(`~c${L},${w}`, () => { const m = new Mesh(); m.box(4, 6, 26, L - 12, w - 12, 20, '#24282b', 'matte', 3); for (const x of [64, L - 54]) for (const s of [0, 1]) { const y = s ? w - 17 : 1, q = P => P.map(([a, b]) => [a * .8, b]); m.lathe(x, y, 23.2, q([[0, 1], [17, 1], [18, 0], [26, 0], [29, 2.4], [29, 13.6], [26, 16], [18, 16], [17, 15], [0, 15]]), '#30373b', 'rubber', 'y', 32); const o = s ? 14.6 : -.4; m.lathe(x, y + o, 23.2, q(s ? [[17, 0], [16, 1.4], [6, .8], [5, 2.4], [0, 2.4]] : [[0, 0], [16, 0], [17, 1]]), '#cfd4d6', 'steel', 'y', 28); } m.tube([[2, 8, 34], [2, w - 8, 34]], 3, '#2b2f32', 'plastic', false, 8); return m; });
+  const cabin = (L, w, col) => memo(`~k${L},${w},${col}`, () => { const m = new Mesh(), x = L - 95, c = Z.CLOTH[col][1], q = P => P.map(([a, b]) => [x + a, b]); m.extrude(q([[0, 40], [94, 40], [95, 98], [86, 126], [52, 208], [36, 219], [0, 220]]), 1, w - 1, c, 'paint', 5).box(x + 4, -.5, 30, 90, w + 1, 22, '#e8e6df', 'paint', 4);
+    for (const y of [.4, w - 1.4]) m.extrude(q([[18, 128], [76, 128], [48, 198], [18, 200]]), y, y + 1.2, '#405964', 'glass', .4); m.cloth((u, v) => { const t = .06 + v * .82; return [x + 86.9 + (52 - 86) * t + Math.sin(v * 3.14) * .8, 12 + u * (w - 24), 126.6 + (208 - 126) * t]; }, 3, 6, '#405964', 'glass');
+    for (const y of [22, w - 22]) m.lathe(x + 91, y, 78, [[0, 5.6], [7, 5.2], [9.4, 3.4], [9.8, 0]], '#fff0cc', [.12, 0, .8, 0], 'x'); m.box(x + 90, 40, 70, 5.4, w - 80, 14, '#2a2f33', 'plastic', 2).box(x + 88, 4, 30, 10, w - 8, 14, '#d9dcdc', 'steel', 3); for (const y of [-9, w + 3]) m.box(x + 66, y, 128, 5, 6, 15, BLK, 'plastic', 2); m.box(x + 20, w - .4, 112, 11, 1.6, 2.6, STEEL, 'chrome', .7); return m; });
+  /* 箱の部分。cut=1 で手前の壁と屋根を外し、中を見せる */
+  const shell = (L, w, col, holes, cut) => memo(`~v${L},${w},${col},${cut},${JSON.stringify(holes)}`, () => { const m = new Mesh(), e = L - 95, c = Z.CLOTH[col][1], body = '#f0f1ed', t = 5, H = TOP - FL; m.box(0, 0, FL - 5, e, w, 5, '#cdd5d7', 'steel', .8);
+    const wall = (y, f) => { const band = (x0, x1, z0, z1) => { if (x1 - x0 < 1 || z1 - z0 < 1) return; if (z0 < FL + 44) m.box(x0, y, z0, x1 - x0, t, Math.min(z1, FL + 44) - z0, c, 'paint', 0); if (z1 > FL + 44) m.box(x0, y, Math.max(z0, FL + 44), x1 - x0, t, z1 - Math.max(z0, FL + 44), body, 'paint', 0); }; let x = 0; for (const [a, b] of holes.filter(h => h[2] === f).sort((p, q) => p[0] - q[0])) { band(x, a, FL, TOP); band(a, b, FL, FL + 95); band(a, b, FL + 172, TOP); x = b; } band(x, e, FL, TOP); };
+    wall(0, 1); if (!cut) wall(w - t, 0); else m.box(0, w - t, FL, e, t, 7, c, 'paint', .8); const lo = cut === 1 ? .3 : 1; if (cut) m.box(t, t, FL, e - t * 2, .8, 92, '#d6dfe1', 'steel', .3).box(0, t, FL + 92, e, .9, 2.4, STEEL, 'chrome', .4); m.box(0, t - 1, FL, t, w - t * 2 + 2, cut === 2 ? 7 : H, cut === 2 ? c : body, 'paint', .8).box(e - t, t - 1, FL, t, w - t * 2 + 2, H * lo, body, 'paint', .8);
+    if (!cut) m.box(-2, -2, TOP - 2, e + 4, w + 4, 9, '#f4f2ea', 'paint', 4); return m; });
+  const awning = (a, col, w = 150) => memo(`~a${col},${w}`, () => { const m = new Mesh(), c = Z.CLOTH[col][1], n = 6; m.cloth((u, v) => [u * w, v * 62, -v * 13 - Math.sin(v * 3.14) * 3], 12, 6, c).cloth((u, v) => [u * w, 62 + Math.sin(u * n * 6.283) * v * 1.2, -13 - v * (9 + Math.abs(Math.sin(u * n * Math.PI)) * 7)], n * 8, 2, u => Math.floor(u * n * .999) % 2 ? '#f3efe4' : c); for (const x of [3, w - 3]) m.tube([[x, 0, -46], [x, 58, -14]], .9, STEEL, 'chrome', false, 6); m.box(0, -2, -79, w, 26, 2.6, OAK, 'wood', .8); return m; });
+  const vsign = () => memo('vsign', () => new Mesh().cloth((u, v) => [u * 170, 0, -v * 23], 2, 1, '#ffffff', [.5, 0, .5, 0], [0, 0, 1, 1 / 64]));
+
+  /* ---- 昼と夜の色。t: 0=昼 → 1=夜。背景・線・選択の色だけを替える ---- */
+  const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255), DAY = { bg: hex('#eff2f4'), ink: hex('#30404a'), pick: hex('#007fa8') }, NIGHT = { bg: hex('#243541'), ink: hex('#101a21'), pick: hex('#59c3e6') };
+  const look = t => { const o = { night: t }; for (const k in DAY) o[k] = DAY[k].map((v, i) => v + (NIGHT[k][i] - v) * t); return o; };
+
+  /* 1つの店を、置き場所(ox,oy)に組み立てる。o: roof 0..1 / night / lamp / sel / ty(文字の段) / view 'in'|'out' / at(品ごとの今の位置) */
+  function shop(S, o = {}) {
+    const P = [], ox = o.x || 0, oy = o.y || 0, v = Z.van(S), n = Z.tentOf(S), pick = o.sel === 'hull' ? 1 : 0, lit = o.lit ?? 1, cut = v && o.view === 'in', L = v && !cut ? lit * .88 : lit, roofA = o.roof ?? 1, add = (m, x = 0, y = 0, z = 0, a = 0, e = {}) => P.push({ m, x: xf(ox + x, oy + y, z, a), lit: L, ...e }), body = m => P.push({ m, x: v.left ? [-1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, ox + v.x + v.w, 0, oy + v.y, 1] : xf(ox + v.x, oy + v.y), lit: L, hi: pick });
+    S.items.forEach((p, i) => { const t = Z.T[p.t], r = Z.rect(p), c = o.at?.get(p) || { x: r.x + r.w / 2, y: r.y + r.d / 2, z: Z.baseZ(S, p), a: p.r ? 90 : 0, s: 1 }; if (t.wall && v && !cut && p.t !== 'hatch' && r.y > v.y + v.d - 20 && p.t === 'fan') return; if (p.t === 'hatch' && v && !cut) return;
+      let a = c.a, flip = 0; if (t.wall && v) { if (p.r) a = v.left ? 90 : 270; else if (r.y > v.y + v.d / 2 && p.t !== 'hatch') flip = 180; a += flip; }
+      const q = a * Math.PI / 180, s = c.s, hx = -t.w / 2 * s, hy = -t.d / 2 * s; add(item(p, S.color || 0), c.x + hx * Math.cos(q) - hy * Math.sin(q), c.y + hx * Math.sin(q) + hy * Math.cos(q), c.z, a, { lit, x: xf(ox + c.x + hx * Math.cos(q) - hy * Math.sin(q), oy + c.y + hx * Math.sin(q) + hy * Math.cos(q), c.z, a, s).map((n, j) => j === 5 && p.t === 'door' && cut && p.r && (v.left ? o.th > 0 : o.th < 0) ? n * .1 : n), hi: o.sel === i ? 1 : 0 });
+      if (o.sel === i) add(ringMark(r.w, r.d), c.x - r.w / 2, c.y - r.d / 2, Z.baseZ(S, p) + .4, 0, { flat: 1 }); });
+    if (pick && Z.hull(S)) { const h = Z.hull(S); add(ringMark(h.w, h.d), h.x, h.y, .4, 0, { flat: 1 }); }
+    if (!v && n) { const { w: W, d: D, x: nx, y: ny } = n; add(frame(W, D), nx, ny, 0, 0, { hi: pick }); if (roofA > .01) { const lift = (1 - roofA) * 130; add(roof(W, D, S.color || 0), nx, ny, lift, 0, { a: Math.min(1, roofA * 1.6) }); if (S.name || o.ty) add(banner(W), nx, ny + D + 6.5, lift, 0, { a: Math.min(1, roofA * 1.6), ty: o.ty || 0 }); if (lit > .02) add(bulb(W, D, 182), nx, ny, lift); } }
+    else if (v) { const h = S.items.filter(p => p.t === 'hatch' && !p.r).map(p => { const r = Z.rect(p); return [r.x - v.x, r.x - v.x + r.w, r.y > v.y + v.d / 2 ? 0 : 1]; }); body(chassis(v.w, v.d)); body(cabin(v.w, v.d, S.color || 0)); body(shell(v.w, v.d, S.color || 0, v.left ? h.map(([a, b, k]) => [v.w - b, v.w - a, k]) : h, cut ? ((v.left ? o.th > 0 : o.th < 0) ? 2 : 1) : 0));
+      if (!cut) for (const [a, b, back] of h) add(awning(a, S.color || 0, b - a), back ? v.x + b : v.x + a, back ? v.y : v.y + v.d, FL + 174, back ? 180 : 0, { lit }); if (!cut && lit > .02) for (const [a, b, back] of h) add(beads(b - a), back ? v.x + b : v.x + a, back ? v.y : v.y + v.d, FL + 170, back ? 180 : 0, { lit: 1 }); if (!cut && (S.name || o.ty)) add(vsign(), v.bx + (v.bw - 170) / 2, v.y + v.d + .8, TOP - 3, 0, { ty: o.ty || 0, lit }); }
+    return P;
+  }
+  /* 文字。段ごとに1つの店。縦書きは、のぼり旗用 */
+  const FONT = '"BIZ UDPGothic","Hiragino Sans","Yu Gothic UI","Noto Sans JP",sans-serif';
+  const strip = (g, y, h, w, name, col) => { const [, bg, fg] = Z.CLOTH[col || 0]; g.fillStyle = bg; g.fillRect(0, y, w, h); g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let f = h * .66; g.font = `700 ${f}px ${FONT}`; const m = g.measureText(name).width; if (m > w * .92) { f *= w * .92 / m; g.font = `700 ${f}px ${FONT}`; } g.fillText(name, w / 2, y + h * .53); };
+  function signs(list) { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 1024; c.height = 4096; g.scale(1, .5); list.slice(0, 64).forEach((s, i) => strip(g, i * 128, 128, 1024, s.name, s.color)); return c; }
+  /* 作業場用：1段目に横幕、下にのぼり */
+  const metre = v => `${v / 100}m`;
+  function sign1(S) { const c = document.createElement('canvas'); c.width = 1024; c.height = 4096; const g = c.getContext('2d'), nm = S.name || '店の名前', [, bg, fg] = Z.CLOTH[S.color || 0]; g.save(); g.scale(1, .5); strip(g, 0, 128, 1024, S.name, S.color); g.restore(); const x = 0, y = 409.6, w = 1024 * 45 / 165 * 1.6, h = 3276.8, l = [...nm.replace(/[\s　]/g, '')]; g.fillStyle = '#fbf8ef'; g.fillRect(x, y, w, h); g.fillStyle = '#000'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 58px ${FONT}`; [...S.plot, ...(S.shape === 'car' ? S.car : S.tent)].forEach((v, i) => g.fillText(metre(v), 128, 168 + i * 70)); g.fillStyle = bg; g.fillRect(x, y, w, h * .09); g.fillRect(x, y + h * .91, w, h * .09); const ky = 3276.8 / 165, kx = w / 44, f = Math.min(w * .72 / kx, h * .78 / l.length / ky); g.fillStyle = S.name ? '#0c2340' : '#7d8894'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 100px ${FONT}`; l.forEach((ch, i) => { g.save(); g.translate(x + w / 2, y + h / 2 + (i - (l.length - 1) / 2) * f * ky * 1.02); g.scale(f * kx / 100, f * ky / 100); if ('ー－-〜~（）()「」'.includes(ch)) g.rotate(Math.PI / 2); g.fillText(ch, 0, 0); g.restore(); }); return c; }
+
+  /* 品の小さな絵 */
+  const thumb = (R, t, px = 84, dpr = 2) => { const d = Z.T[t], m = item({ t, o: -1 }), r = Math.hypot(d.w, d.d, d.h) / 2, th = 32, ph = 28, q = [Math.sin(th * .01745) * Math.cos(ph * .01745), Math.cos(th * .01745) * Math.cos(ph * .01745), Math.sin(ph * .01745)], c = [d.w / 2, d.d / 2, d.h / 2]; return R.still({ parts: [{ m, x: xf() }], look: look(0), thin: .85, cam: { eye: c.map((v, i) => v + q[i] * r * 8), at: c, up: [0, 0, 1], fov: .262, near: 10 } }, px, px, dpr); };
+  /* b=[x0,y0,z0,x1,y1,z1] が画面の top〜bot に収まる位置まで目を引く */
+  function aim(b, thd, phd, a, top = .9, bot = -.9, tx = .92) {
+  const k = Math.PI / 180, th = thd * k, ph = Math.min(phd, 89.9) * k, flat = phd > 75;
+  const dir = [Math.sin(th) * Math.cos(ph), Math.cos(th) * Math.cos(ph), Math.sin(ph)], fov = .36, at = [(b[0] + b[3]) / 2, (b[1] + b[4]) / 2, (b[2] + b[5]) / 2], right = [Math.cos(th), -Math.sin(th), 0], upv = LIGHT.cross(right, dir).map(q => -q);
+  if (upv[2] < 0 || (flat && upv[1] > 0)) for (let i = 0; i < 3; i++) upv[i] *= -1;
+  const pts = []; for (const x of [b[0], b[3]]) for (const y of [b[1], b[4]]) for (const z of [b[2], b[5]]) pts.push([x, y, z]);
+  const tan = Math.tan(fov / 2), dot = (p, q) => p[0] * q[0] + p[1] * q[1] + p[2] * q[2]; let dist = 1000, sh = 0;
+  for (let n = 0; n < 7; n++) { let x0 = 9, x1 = -9, y0 = 9, y1 = -9; for (const p of pts) { const q = p.map((e, i) => e - at[i]), z = dist - dot(q, dir), X = dot(q, right) / z / tan / a, Y = dot(q, upv) / z / tan; x0 = Math.min(x0, X); x1 = Math.max(x1, X); y0 = Math.min(y0, Y); y1 = Math.max(y1, Y); } const s = Math.max((x1 - x0) / (tx * 2), (y1 - y0) / (top - bot)); const mx = (x0 + x1) / 2 * dist * tan * a; for (let i = 0; i < 3; i++) at[i] += right[i] * mx; sh = (top + bot) / 2 - (y0 + y1) / 2; dist *= s; }
+  return { eye: at.map((q, i) => q + dir[i] * dist), at, up: upv, fov, shift: sh, lens: flat ? 0 : dist * .0065, dir, right, upv, dist, tan, a };
+  }
+
+  /* 地面に描く物。区画の線と寸法 */
+  const base = S => { const [W, D] = S.plot, h = Z.hull(S), sl = Z.slack(S), e = { flat: 1, lit: 0 }, z = Math.round(Math.min(130, Math.max(80, Math.max(W, D) * .24))), side = (a, b, end, need, off) => end - b >= need ? b + off : a >= need ? a - off : null, /* 区画の数字と重なる時は反対側へ。どちらも狭ければ出さない */ ty = sl && side(h.y, h.y + h.d, D, z * .4, z * .2), tx = sl && side(h.x, h.x + h.w, W, z * .75, z * .36), own = sl && S.sized ? [...(ty == null ? [] : [{ m: tag(2, z, '#007fa8'), x: xf(h.x + h.w / 2, ty), ...e }]), ...(tx == null ? [] : [{ m: tag(3, z, '#007fa8'), x: xf(tx, h.y + h.d / 2), ...e }])] : []; return [...own, { m: sl || !h ? dash(W, D) : plot(W, D), x: xf(), ...e }, { m: tag(0, z), x: xf(W / 2, D + z / 4), ...e }, { m: tag(1, z), x: xf(W + z * .35, D / 2), ...e }]; };
+  /* 1枚の絵。夜の店や、見本に使う */
+  function photo(R, S, o = {}) {
+    const w = o.w || 450, h = o.h || 450, n = o.night ?? 1, v = Z.van(S), [W, D] = S.plot, th = o.th ?? 26, b = v ? [v.x, v.y, 0, v.x + v.w, v.y + v.d + 60, 240] : [-8, -8, 0, W + 8, D + 24, o.roof === 0 ? 214 : 288]; R.setText(sign1(S));
+    return R.still({ parts: [...shop(S, { roof: o.roof ?? 1, lit: n, view: 'out', th }), ...(n > .5 ? [] : base(S))], look: look(n), clear: 1, cam: aim(b, th, o.ph ?? 18, w / h) }, w, h, 2);
+  }
+  /* 会場の街並み。rows=[{S,name,color}]、w,h=画面。並べ方は、いちばん大きく見える列数を選ぶ */
+  const TH = 24, PH = 33;
+  function town(rows, plot, w, h) {
+    const cw = plot[0] + 90, cd = plot[1] + 210, k = Math.PI / 180, ct = Math.cos(TH * k), st = Math.sin(TH * k), sp = Math.sin(PH * k), cp = Math.cos(PH * k), pr = (x, y, z) => [x * ct - y * st, z * cp - (x * st + y * ct) * sp]; let best = null;
+    for (let c = 1; c <= rows.length; c++) { const n = Math.ceil(rows.length / c), p = []; for (const x of [0, c * cw - 90]) for (const y of [0, n * cd - 210]) for (const z of [0, 400]) p.push(pr(x, y, z)); const x0 = Math.min(...p.map(q => q[0])), x1 = Math.max(...p.map(q => q[0])), y0 = Math.min(...p.map(q => q[1])), y1 = Math.max(...p.map(q => q[1])), s = Math.max((x1 - x0) / w, (y1 - y0) / h) * 1.06; if (!best || s < best.s) best = { c, n, s, mx: (x0 + x1) / 2, my: (y0 + y1) / 2 }; }
+    const { c, n, s, mx, my } = best, half = h * s / 2, dir = [st * cp, ct * cp, sp], cx = (c * cw - 90) / 2, cy = (n * cd - 210) / 2, m0 = pr(cx, cy, 0), at = [cx + ct * (mx - m0[0]), cy - st * (mx - m0[0]), 0], m1 = pr(...at), sh = my - m1[1], up = [-st * sp, -ct * sp, cp]; for (let i = 0; i < 3; i++) at[i] += up[i] * sh;
+    const spot = i => [i % c * cw + (Math.floor(i / c) === n - 1 ? (c - (rows.length - (n - 1) * c)) * cw / 2 : 0), Math.floor(i / c) * cd], a0 = pr(...at), px = (x, y, z) => { const q = pr(x, y, z); return [w / 2 + (q[0] - a0[0]) / s, h / 2 - (q[1] - a0[1]) / s]; };
+    return { spot, px, s, plot, cam: { eye: at.map((v, i) => v + dir[i] * 8000), at, up, ortho: half, fov: 1 }, center: [cx, cy, 60], radius: Math.hypot(c * cw, n * cd, 300) / 2 + 150 };
+  }
+  /* st[i]={lit,cone,sel} */
+  function townWorld(rows, T, st) {
+    const P = [];
+    rows.forEach((r, i) => { const [x, y] = T.spot(i), s = st[i], S = r.S, e = { flat: 1, lit: 0 }; if (!S) P.push({ m: dash(...T.plot), x: xf(x, y), ...e }); else P.push(...shop({ ...S, name: r.name }, { x, y, th: TH, lit: s.lit, ty: i / 64, view: 'out' }).map(p => s.sel ? { ...p, hi: 1 } : p)); if (s.cone) P.push({ m: balloon(), x: xf(x + (S ? S.plot[0] : T.plot[0]) / 2, y + (S ? S.plot[1] : T.plot[1]) / 2, S ? (S.shape === 'car' ? 250 : 285) : 0), lit: 1 }); if (s.sel) P.push({ m: ringMark(...T.plot), x: xf(x, y, .6), flat: 1, lit: 1 }); });
+    return { parts: P, look: look(1), clear: 1, cam: T.cam, thin: Math.min(1, Math.max(.5, 1.5 / T.s)) };
+  }
+  return { aim, photo, town, townWorld, item, shop, look, base, flag, signs, sign1, thumb, EAVE, FL, TOP };
+})();
+
+const $ = s => document.querySelector(s), esc = Z.esc, still = matchMedia('(prefers-reduced-motion:reduce)').matches;
+const hash = new URLSearchParams(location.hash.slice(1)), COND = Z.decCond(hash.get('c')) || { ...Z.COND, need: [], free: 1 }, /* free=主催者の指定がない。区画も自分で選ぶ */ KEY = 'shutten-draft:' + (hash.get('c') || '');
+let S, sel = -1, cat = 't', side = 'in', past = [], next = [], toast = null, touched = false, busy = false, spun = false;
+/* 目の高さと向き、時刻(night)、屋根(roof)、灯り(lit)。どれも続けて変えられる */
+const HOME = { get th() { return S && S.shape === 'car' && side === 'in' ? S.left ? 24 : -24 : 30; }, ph: 40, night: 0, roof: 0, lit: 0 }, view = { ...HOME };
+const keep = { get() { try { return localStorage.getItem(KEY); } catch { return null; } }, set(v) { try { localStorage.setItem(KEY, v); } catch { } } };
+function start() { const S = Z.fresh(COND); S.items.push(Z.place(S, 'desk')); return S; }
+const shared = hash.get('s'); S = (shared && Z.decode(shared)) || Z.decode(keep.get() || '') || start(); touched = S.items.length > 1; S.placed = 1;
+if (!COND.free) { const p = Z.plotOf(S, COND); if (String(p) !== String(S.plot) || !S.lot) Z.resize(S, () => { S.plot = p; S.lot = true; }); }
+
+const snap = () => JSON.stringify(S);
+/* 直前に何をしたかを言葉にする。取り消した時に、何が戻ったかを見せる */
+function deed(a, b) { a = JSON.parse(a); b = JSON.parse(b); const n = Z.ITEMS.map(t => [t, b.items.filter(p => p.t === t.id).length - a.items.filter(p => p.t === t.id).length]).filter(x => x[1]); if (a.shape !== b.shape) return b.shape === 'car' ? 'キッチンカーへの切り替え' : 'テントへの切り替え'; if (a.left !== b.left || a.faced !== b.faced) return '運転席の向き'; if (n.length) return `${n[0][0].n}を${n[0][1] > 0 ? '置いた' : '片づけた'}こと`; if (a.name !== b.name || a.color !== b.color) return 'お店の名前と色'; if (J([a.plot, a.car, a.tent, a.sized, a.lot]) !== J([b.plot, b.car, b.tent, b.sized, b.lot])) return '大きさの変更'; if (J(a.at) !== J(b.at)) return b.shape === 'car' ? '車の移動' : 'テントの移動'; const c = b.items.filter((p, i) => J(p) !== J(a.items[i])); return c.length === 1 ? `${Z.T[c[0].t].n}の変更` : '並べ直し'; }
+const J = JSON.stringify; let tt = 0; function tell(t, btn, f) { toast = t ? { t, btn, f } : null; clearTimeout(tt); if (t) tt = setTimeout(() => { toast = null; paint(); }, 7000); }
+function save(before) { if (before !== snap()) { past.push(before); past = past.slice(-60); next = []; tell(); touched = true; keep.set(Z.encode(S)); } }
+function act(f) { const b = snap(); f(); save(b); paint(); }
+
+/* ---- 模型を描く ---- */
+const cv = $('#cv'), stage = $('#stage'); let R = null; try { R = LIGHT.create(cv); } catch (e) { console.error(e); }
+if (!R) { $('#say').textContent = 'このアプリの中では模型を表示できません。SafariかChromeで開いてください。'; }
+let pos = new Map(), signKey = '', cam = null, run = 0, last = 0, wake = 0, cost = 0, res = 1;
+const goal = p => { const r = Z.rect(p); return { x: r.x + r.w / 2, y: r.y + r.d / 2, z: Z.baseZ(S, p) + (drag?.p === p && drag.moved ? 5 : 0), a: p.r ? 90 : 0, s: 1 }; };
+/* 今の物の並びを、画面上の物に対応させる（元に戻しても飛ばない） */
+function sync(fresh) { const old = [...pos.values()]; const m = new Map(); S.items.forEach((p, i) => { const g = goal(p), k = pos.get(p) || (old[i]?.t === p.t ? old[i] : null); m.set(p, k && !fresh ? k : { ...g, t: p.t, v: 0 }); m.get(p).t = p.t; }); pos = m; }
+function move(dt) { let on = false; for (const p of S.items) { const c = pos.get(p); if (!c) continue; const g = goal(p), k = still ? 1 : 1 - Math.exp(-dt * 20); for (const q of ['x', 'y', 'a', 's']) { const e = g[q] - c[q]; if (Math.abs(e) > (q === 's' ? .002 : .06)) { c[q] += e * k; on = true; } else c[q] = g[q]; }
+    if (c.z > g.z + .05 && !still) { if (drag?.p === p) c.z += (g.z - c.z) * k; else { c.v -= 1900 * dt; c.z += c.v * dt; if (c.z <= g.z) { c.z = g.z; c.v = Math.abs(c.v) > 90 ? -c.v * .27 : 0; if (c.v) c.z += .06; } } on = true; } else if (c.z < g.z - .05 && !still) { c.z += (g.z - c.z) * k; c.v = 0; on = true; } else { c.z = g.z; c.v = 0; } }
+  return on; }
+const inCar = () => S.shape === 'car' && side === 'in' && view.roof < .02;
+/* 大事な所が画面に収まる位置まで目を引く */
+function frame() {
+  const [W, D] = S.plot, v = Z.van(S), up = Math.max(0, view.roof), w = cv.clientWidth || 1, h = cv.clientHeight || 1, a = w / h, flat = view.ph > 75;
+  const b = v && inCar() ? [v.bx - 6, v.y - 6, 50, v.bx + v.bw + 7, v.y + v.d + 6, flat ? 170 : 200] : v ? view.lit > 0 ? [Math.min(v.x - 50, -14), v.y, 0, v.x + v.w + 10, v.y + v.d + 80, 240] : [Math.min(0, v.x), 0, 0, W + 20, D + 26, 230] : view.lit > 0 ? [-8, -8, 0, W + 8, D + 8, 285] : [-14, -10, 0, W + 34, D + 30, flat ? 4 : a > 1 ? 212 + up * 62 : 96 + up * 178];
+  return STALL.aim(b, view.th, view.ph, a, 1 - 2 * (view.lit > 0 ? 34 : S.shape === 'car' ? 134 : 92) / h, -1 + 2 * (view.lit > .3 ? 16 : 26) / h, 1 - 24 / w);
+}
+function world() {
+  const [W, D] = S.plot, k = `${S.name}|${S.color}|${S.plot}|${S.tent}|${S.car}|${S.shape}`; if (k !== signKey) { signKey = k; R.setText(STALL.sign1(S)); }
+  cam = frame(); const P = STALL.shop(S, { th: view.th, roof: view.roof, lit: view.lit, view: inCar() ? 'in' : 'out', sel, at: pos });
+  if (!inCar() && view.lit <= 0) P.push(...STALL.base(S));
+  const f = flagAt(); if (f) P.push({ m: STALL.flag(), x: LIGHT.xf(f[0], f[1], 0, -view.th * .75), lit: view.lit });
+  return { parts: P, look: STALL.look(view.night), cam, clear: 1 };
+}
+/* のぼり旗は図面に入らない飾り。店の名前を決める入口になる */
+const flagAt = () => inCar() || view.ph > 60 ? null : S.shape === 'car' ? [18, S.plot[1] - 8, 0] : [-30, S.plot[1] - 34, 0];
+/* 動いている間だけ描く。止まったら細かく1回描いて終わり、あとは何もしない */
+let moving = false;
+function tick(t) {
+  run = 0; if (!R || document.hidden) return; const dt = Math.min(.04, (t - last) / 1000 || .016); last = t; const on = move(dt) || busy || !!drag?.p && drag.moved || !!drag?.moved || wake > 1, cw = cv.clientWidth || 1, ch = cv.clientHeight || 1, dpr = Math.min(devicePixelRatio || 1, 2);
+  if (!on && !wake && !moving) return; const t0 = performance.now(); R.size(cw, ch, on && res < .7 ? 1 : dpr, on ? 3.4e6 * res : 5e6); R.step(world());
+  if (on) { R.sync(); cost = cost * .7 + (performance.now() - t0) * .3; if (cost > 26 && res > .2) { res *= .7; cost = 14; } } wake = 0; moving = on; if (on) kick();
+}
+const kick = () => { if (!run) run = requestAnimationFrame(tick); }, draw = () => { wake = 1; kick(); };
+new ResizeObserver(draw).observe(stage); document.addEventListener('visibilitychange', draw);
+cv.addEventListener('webglcontextlost', e => { e.preventDefault(); $('#say').textContent = '模型の表示が止まりました。ページを読み込み直してください。図は残っています。'; });
+
+/* 品の小さな絵は、別の小さな画面で一度だけ描く */
+const pics = {}, T2 = (() => { try { return R && LIGHT.create(document.createElement('canvas')); } catch { return null; } })();
+function pic(t) { return pics[t] ||= T2 ? STALL.thumb(T2, t).toDataURL() : ''; }
+
+const shown = t => t.c === cat && (!t.wall || S.shape === 'car'), cats = () => Z.CATS.filter(([k]) => k !== 'v' || (S.shape === 'car'));
+function paint() {
+  sync(); draw(); const car = S.shape === 'car', night = view.lit > 0;
+  document.querySelectorAll('[data-shape]').forEach(b => b.setAttribute('aria-pressed', b.dataset.shape === S.shape)); $('#side').hidden = !car; document.querySelectorAll('[data-side]').forEach(b => b.setAttribute('aria-pressed', b.dataset.side === side));
+  $('#undo').disabled = !past.length; $('#face').hidden = night || sel !== -1; { const y = unset(); $('#face').classList.toggle('yet', y); $('#facet').innerHTML = own(); $('#sizeb').textContent = y ? '選ぶ' : '変える'; $('#sizeb').setAttribute('aria-label', y ? '大きさを選ぶ' : '大きさを変える'); } $('#view').textContent = view.ph > 60 ? '斜めから' : '真上から';
+  if (R) $('#say').textContent = night ? '' : sel >= 0 ? '指で好きな所へ動かせます' : !touched && sel === -1 ? '当日持っていく物を、下から選んでください' : sel === 'hull' ? (Z.slack(S) && Z.hull(S) ? `${car ? '車' : 'テント'}を、中の物ごと指で動かせます` : '') : !car && Z.slack(S) && !S.items.some(p => Z.where(S, p)) ? 'テントの外にも、指で動かして置けます' : spun || view.ph > 60 ? '' : '何もない所をなぞると、お店が回ります';
+  const p = S.items[sel], hp = sel === 'hull'; $('#tabs').hidden = $('#goods').hidden = $('#go').hidden = !!p || hp || night; $('#edit').hidden = !(p || hp) || night; $('#edit').classList.toggle('hull', hp); $('#lit').hidden = !night; $('.top').hidden = night;
+  if (p) { const t = Z.T[p.t], r = Z.rect(p), q = Z.deskOf(S, p), lv = Z.level(S, p), v = Z.van(S), sl = !car && Z.slack(S), io = Z.indoor(S, p), o = (v || sl) && io ? Z.hull(S) : { x: 0, y: 0 };
+    $('#edit').innerHTML = `<div><h2>${esc(t.n)}</h2><p>幅${t.w}×${t.wall ? `高さ${t.h}` : `奥行${t.d}`}cm。${t.wall ? '車の壁に沿って動きます' : `${sl ? io ? 'テントの' : 'テントの外。区画の' : ''}左から${Math.max(0, r.x - o.x)}、奥から${Math.max(0, r.y - o.y)}cm`}</p></div>${t.o ? `<div class="pick ${Z.blank(p) ? 'yet' : ''}"><b>${esc(t.q)}を選ぶ</b><div class="row">${t.o.map((o, i) => `<button class="chip" data-opt="${i}" aria-pressed="${p.o === i}">${esc(o)}</button>`).join('')}</div>${p.t === 'ext' && Z.blank(p) ? '<p class="small">型は、消火器の胴のラベルに書いてあります。</p>' : ''}</div>` : ''}${making && !Z.blank(p) ? '<p><b>当日置く所へ、指で動かしてください。</b></p>' : ''}${q && Z.T[q.t].table && Z.fitsUnder(p, q) ? `<div class="row"><button class="chip" data-u="0" aria-pressed="${lv > 0}">台の上</button><button class="chip" data-u="1" aria-pressed="${lv < 0}">台の下</button></div>` : ''}<div class="row">${t.wall ? '' : '<button class="btn" data-do="turn">回す</button>'}<button class="btn" data-do="drop">片づける</button><button class="btn main grow" data-do="ok" ${Z.blank(p) ? 'disabled' : ''}>${Z.blank(p) ? `${esc(t.q)}を選んでください` : making ? 'ここに置く' : 'これでよい'}</button></div>`; }
+  else if (hp) panel();
+  else if (!night) { if (!cats().some(([k]) => k === cat)) cat = 't'; $('#tabs').innerHTML = cats().map(([k, n]) => `<button role="tab" data-cat="${k}" aria-selected="${k === cat}">${n}</button>`).join('');
+    const l = Z.ITEMS.filter(shown); if (car) l.sort((a, b) => (['work', 'sink', 'fridge', 'waste'].includes(b.id) ? 1 : 0) - (['work', 'sink', 'fridge', 'waste'].includes(a.id) ? 1 : 0));
+    $('#goods').innerHTML = l.map(t => { const n = S.items.filter(q => q.t === t.id).length; return `<button data-add="${t.id}"><img alt="" ${pics[t.id] ? `src="${pics[t.id]}"` : `data-pic="${t.id}"`}><span>${esc(t.n)}</span>${n ? `<b aria-label="${n}個置いています">${n}</b>` : ''}</button>`; }).join(''); drawPics(); }
+  /* 1つだけ知らせる。全部を一度に叱らない */
+  const w = p || !(touched || hp) || night ? null : hp ? Z.check(S, COND).find(x => ['size', 'over'].includes(x.k)) : Z.check(S, COND)[0], f = $('#flag'); f.querySelector('button').hidden = !toast && hp && w?.fix === 'size'; f.hidden = !w && !toast; f.classList.toggle('note', !!toast);
+  if (toast) { f.querySelector('span').textContent = toast.t; const b = f.querySelector('button'); delete b.dataset.fix; b.textContent = toast.btn; } else
+  if (w) { f.querySelector('span').textContent = w.t; const b = f.querySelector('button'); b.dataset.fix = w.fix; b.textContent = fixName(w); }
+}
+/* テントや車の大きさ。いつでも見えていて、いつでも変えられる */
+const unset = () => !S.sized || (S.shape === 'car' && !S.faced);
+const lotText = () => S.lot ? `区画 ${size2(S.plot)}${COND.free ? '' : '（主催者の指定）'}` : '区画の大きさは未記入', size2 = a => a.map(v => v / 100 + 'm').join(' × ');
+const own = () => { const car = S.shape === 'car', a = car ? !S.sized && !S.faced ? '車の大きさと向き' : !S.sized ? '車の大きさ' : !S.faced ? '運転席の向き' : `車 ${size2(S.car)}、運転席は${S.left ? '左' : '右'}` : !S.sized ? 'テントの大きさ' : S.tent[0] ? `テント ${size2(S.tent)}` : 'テントなし'; return `${a}${unset() ? 'を選んでください' : ''}<small>${lotText()}</small>`; };
+const USUAL = [[180, 180], [250, 250], [300, 300], [450, 300], [600, 300]];
+const picks = (id, v, on, lo, hi) => `<select class="fld" id="${id}">${on ? '' : '<option value="" selected disabled>選ぶ</option>'}${Array.from({ length: (hi - lo) / 10 + 1 }, (_, i) => lo + i * 10).map(x => `<option value="${x}" ${on && x === v ? 'selected' : ''}>${(x / 100).toFixed(1)}m</option>`).join('')}</select>`;
+function panel() {
+  const car = S.shape === 'car', e = $('#edit'), at = document.activeElement?.id, top = e.scrollTop, on = S.sized && S.tent[0] > 0;
+  e.innerHTML = `${car ? `<h2>車の大きさ</h2><div class="two"><label>長さ${picks('p-len', S.car[0], S.sized, 200, 1000)}</label><label>幅${picks('p-cw', S.car[1], S.sized, 120, 260)}</label></div><div><h3 id="fch">運転席の向き（お客さま側から見て）</h3><div class="kind" role="group" aria-labelledby="fch"><button data-face="1" aria-pressed="${S.faced && S.left}">左</button><button data-face="0" aria-pressed="${S.faced && !S.left}">右</button></div></div>`
+    : `<h2>テントの大きさ（幅 × 奥行）</h2><div class="row">${USUAL.map(u => `<button class="chip" data-tent="${u}" aria-pressed="${on && String(u) === String(S.tent)}">${u.map(v => v / 100).join('×')}m</button>`).join('')}<button class="chip" data-tent="0,0" aria-pressed="${S.sized && !on}">テントなし</button></div><div class="two"><label>幅${picks('p-tw', S.tent[0], on, 100, 1000)}</label><label>奥行${picks('p-td', S.tent[1], on, 100, 1000)}</label></div>${on && S.tent[0] !== S.tent[1] ? '<button class="btn" data-swap="1" style="justify-self:start">幅と奥行を入れ替える</button>' : ''}`}
+  ${COND.free ? `<div><h3>区画の大きさ（使ってよい敷地）</h3><div class="two"><label>幅${picks('p-lw', S.plot[0], S.lot, 100, 1000)}</label><label>奥行${picks('p-ld', S.plot[1], S.lot, 100, 1000)}</label></div></div>` : `<p>区画（使ってよい敷地）は${size2(S.plot)}。主催者の指定です。</p>`}
+  <div class="end"><button class="btn main grow" id="p-end" ${making && unset() ? 'disabled' : ''}>${making ? unset() ? `${!S.sized ? '大きさ' : '運転席の向き'}を選んでください` : 'これで決める' : '品物を置く'}</button></div>`;
+  e.scrollTop = top; if (at?.startsWith('p-')) document.getElementById(at)?.focus({ preventScroll: true });
+}
+let was = 'in';
+function openHull() { if (sel === 'hull') return; was = side; side = 'out'; sel = 'hull'; paint(); $('#edit').scrollTop = 0; if (view.ph < 60 && !busy) fly(400, { th: HOME.th }); }
+function closeHull() { sel = -1; side = was; paint(); if (view.ph < 60 && !busy) fly(400, { th: HOME.th }); }
+/* 大きさを変える。区画をまだ選んでいない間は、テントや車が入る大きさまで仮の区画を広げる */
+function setSize(f) { act(() => Z.resize(S, () => { f(); if (!S.lot) S.plot = Z.plotOf(S, COND).map((v, i) => Math.max(v, (S.shape === 'car' ? S.car : S.tent)[i])); })); if (Z.pulled) { tell(`${Z.pulled}個を、テントの中へ寄せました`, '取り消す', () => step(past, next, 'undo')); paint(); } }
+$('#sizeb').onclick = openHull;
+$('#edit').addEventListener('change', e => { const v = +e.target.value, k = { 'p-tw': () => { if (!S.tent[0]) S.tent = [v, v]; S.tent[0] = v; S.sized = true; }, 'p-td': () => { if (!S.tent[0]) S.tent = [v, v]; S.tent[1] = v; S.sized = true; }, 'p-len': () => { S.car[0] = v; S.sized = true; }, 'p-cw': () => { S.car[1] = v; S.sized = true; }, 'p-lw': () => { S.plot[0] = v; S.lot = true; }, 'p-ld': () => { S.plot[1] = v; S.lot = true; } }[e.target.id]; if (k && v) setSize(k); });
+const fixName = w => w.fix === 'size' ? '大きさを変える' : w.fix === 'blank' ? '選ぶ' : ['gap', 'over'].includes(w.fix) ? '置き直す' : '図に置く';
+let pt = 0; function drawPics() { clearTimeout(pt); const n = document.querySelector('[data-pic]'); if (!n) return; pt = setTimeout(() => { const t = n.dataset.pic; n.src = pic(t); n.removeAttribute('data-pic'); drawPics(); }, 0); }
+function tween(ms, f) { return new Promise(ok => { if (still) { f(1); draw(); return ok(); } const t0 = performance.now(); let done = false; const end = () => { if (!done) { done = true; f(1); draw(); ok(); } }; setTimeout(end, ms + 500); (function go() { if (done) return; const k = Math.min(1, (performance.now() - t0) / ms); f(k); draw(); k < 1 ? requestAnimationFrame(go) : end(); })(); }); }
+const ease = k => k < .5 ? 4 * k ** 3 : 1 - (-2 * k + 2) ** 3 / 2, fly = (ms, to) => { const a = { ...view }; return tween(ms, k => { k = ease(k); for (const q in to) view[q] = a[q] + (to[q] - a[q]) * k; }); };
+
+function add(t) { const inn = S.shape === 'car' ? side === 'in' && !(Z.T[t].out && !Z.T[t].wall) : !Z.T[t].out; act(() => { S.placed = 1; S.items.push(Z.place(S, t, -1, inn)); }); const p = S.items.at(-1), c = pos.get(p); navigator.vibrate?.(12);
+  if (S.shape === 'car' && !Z.T[t].wall && Z.within(S, p) !== (side === 'in')) { side = Z.within(S, p) ? 'in' : 'out'; }
+  if (c && !still) { if (Z.T[t].wall) c.s = .6; else { c.z += 95; c.s = .8; } } if (Z.T[t].o) sel = S.items.length - 1; paint(); }
+$('#goods').onclick = e => { const b = e.target.closest('[data-add]'); if (b) add(b.dataset.add); };
+$('#tabs').onclick = e => { const b = e.target.closest('[data-cat]'); if (b) { cat = b.dataset.cat; paint(); $('#goods').scrollTop = 0; } };
+$('#edit').onclick = e => { const b = e.target.closest('button'), p = S.items[sel]; if (!b) return;
+  if (sel === 'hull') { const d = b.dataset; if (b.id === 'p-end') { closeHull(); if (making) onward(); } else if (d.tent) setSize(() => { S.tent = d.tent.split(',').map(Number); S.sized = true; }); else if (d.swap) setSize(() => S.tent.reverse()); else if (d.face) face(!!+d.face); return; }
+  if (!p) return;
+  if (b.dataset.opt) act(() => p.o = +b.dataset.opt);
+  else if (b.dataset.u) act(() => { if (b.dataset.u === '1') p.u = 1; else delete p.u; });
+  else if (b.dataset.do === 'turn') act(() => { const r = Z.rect(p); p.r = p.r ? 0 : 1; const q = Z.rect(p); p.x += (r.w - q.w) / 2; p.y += (r.d - q.d) / 2; Z.fit(S, p); });
+  else if (b.dataset.do === 'drop') act(() => { S.items.splice(sel, 1); pos.delete(p); pos = new Map([...pos]); sel = -1; making = false; }); else if (!Z.blank(p)) { sel = -1; paint(); if (making) onward(); } };
+/* 種類を選ぶまで、ほかの物へは移れない。「後で」にすると、書かないまま出してしまう */
+const stuck = () => { const p = S.items[sel]; if (!p || !Z.blank(p)) return false; const e = $('#edit .pick'); if (e) { e.classList.remove('nag'); void e.offsetWidth; e.classList.add('nag'); e.scrollIntoView({ block: 'nearest' }); } $('#say').textContent = `先に、${Z.T[p.t].n}の${Z.T[p.t].q}を選んでください`; return true; };
+/* 置いた物が大きく動く前には、必ず聞く */
+const sure = (h, t, no, ok) => new Promise(f => { const d = $('#sure'), b = d.querySelectorAll('button'); $('#sureh').textContent = h; $('#suret').textContent = t; b[0].textContent = no; b[1].textContent = ok; d.returnValue = ''; d.onclose = () => f(d.returnValue); d.showModal(); });
+const tidy = () => sure('全部の物を並べ直しますか', '今の置き場所は変わります。自分で動かす場合は、そのままにします。', '自分で動かす', '並べ直す');
+const suspect = f => { const l = S.items; return f === 'gap' ? l.findIndex(p => p.t === 'lp') : l.findIndex((p, i) => l.some((q, j) => j !== i && Z.clash(S, p, q))); };
+async function mend(f) { if (f === 'size') openHull(); else if (f === 'blank') { sel = S.items.findIndex(Z.blank); if (S.shape === 'car') side = Z.within(S, S.items[sel]) ? 'in' : 'out'; paint(); } else if (f === 'gap' || f === 'over') { const a = await tidy(); if (a === 'ok') act(() => Z.arrange(S)); else if (a === 'no') { if (sel === 'hull') side = was; sel = suspect(f); if (S.shape === 'car' && sel >= 0) side = Z.within(S, S.items[sel]) ? 'in' : 'out'; paint(); } } else { add(f); sel = S.items.length - 1; paint(); } }
+$('#flag').onclick = e => { if (e.target.tagName !== 'BUTTON') return; const f = e.target.dataset.fix; if (toast) toast.f(); else if (f) mend(f); };
+document.querySelectorAll('[data-shape]').forEach(b => b.onclick = async () => { if (b.dataset.shape === S.shape || busy || stuck()) return; const car = b.dataset.shape === 'car', wl = !car && S.items.some(p => Z.T[p.t].wall); if (S.items.length > 1 && await sure(car ? 'キッチンカーに替えますか' : 'テントに替えますか', `置いた物は残りますが、置き場所は並べ直します。${wl ? '販売口など、車の壁の物は外れます。' : ''}`, '今のまま', '替える') !== 'ok') return; act(() => { S.shape = b.dataset.shape; if (!COND.free || !S.lot) S.plot = Z.plotOf(S, COND); S.at = null; S.sized = false; if (!S.tent[0]) S.tent = Z.usual(S.plot); sel = -1; side = 'in'; const only = S.items.length === 1 && ['desk', 'work'].includes(S.items[0].t); if (only) S.items = [{ t: S.shape === 'car' ? 'work' : 'desk', x: 0, y: 0, r: 0, o: -1 }]; delete S.placed; Z.arrange(S); S.placed = 1; pos = new Map(); Object.assign(view, HOME); }); });
+document.querySelectorAll('[data-side]').forEach(b => b.onclick = () => { if (stuck()) return; side = b.dataset.side; sel = -1; paint(); if (view.ph < 60) fly(500, { th: HOME.th, ph: HOME.ph }); });
+function face(left) { act(() => { S.faced = true; if (left !== !!S.left) Z.turn(S); }); if (view.ph < 60) fly(500, { th: HOME.th }); }
+/* 取り消すのは1つ前だけ。何を取り消したかを出し、すぐやり直せるようにする */
+function step(from, to, word) { if (!from.length) return; const a = snap(), b = from.pop(); to.push(a); S = JSON.parse(b); if (sel !== 'hull') sel = -1; keep.set(Z.encode(S)); const w = word === 'undo' ? deed(b, a) : deed(a, b); tell(word === 'undo' ? `${w}を取り消しました` : `${w}をやり直しました`, word === 'undo' ? 'やり直す' : '取り消す', () => word === 'undo' ? step(next, past, 'redo') : step(past, next, 'undo')); if (S.shape === 'car' && view.ph < 60) fly(300, { th: HOME.th }); paint(); }
+$('#undo').onclick = () => step(past, next, 'undo');
+$('#view').onclick = async () => { if (busy) return; busy = true; await fly(650, view.ph > 60 ? { th: HOME.th, ph: HOME.ph } : { th: 0, ph: 90 }); busy = false; paint(); };
+
+/* 物を動かす。何もない所をなぞると、お店が回る */
+let drag = null;
+const ray = e => { const b = cv.getBoundingClientRect(), X = ((e.clientX - b.left) / b.width * 2 - 1), Y = 1 - (e.clientY - b.top) / b.height * 2 - cam.shift, d = LIGHT.nrm(cam.dir.map((v, i) => -v + cam.right[i] * X * cam.tan * cam.a + cam.upv[i] * Y * cam.tan)); return [cam.eye, d]; };
+const at = (e, z) => { const [o, d] = ray(e), k = (z - o[2]) / d[2]; return [o[0] + d[0] * k, o[1] + d[1] * k]; };
+const boxHit = ([o, d], a, b) => { let n = -1e9, f = 1e9; for (let i = 0; i < 3; i++) { const p = (a[i] - o[i]) / d[i], q = (b[i] - o[i]) / d[i]; n = Math.max(n, Math.min(p, q)); f = Math.min(f, Math.max(p, q)); } return n <= f && f > 0 ? n : Infinity; };
+function pickAt(e) { const r = ray(e); let best = Infinity, hit = -1; for (const pad of [0, 9]) { S.items.forEach((p, i) => { const q = Z.rect(p), t = Z.T[p.t], z = Z.baseZ(S, p); if (t.wall && inCar() === false && S.shape !== 'car') return; const k = boxHit(r, [q.x - pad, q.y - pad, z], [q.x + q.w + pad, q.y + q.d + pad, z + t.h + pad]) + (t.table ? 2 : 0); if (k < best) { best = k; hit = i; } }); if (hit >= 0) break; } if (sel === 'hull' && hullHit(r, 1)) return 'hull'; const f = flagAt(); if (f && hit < 0 && boxHit(r, [f[0] - 12, f[1] - 14, 0], [f[0] + 54, f[1] + 14, 230]) < 1e9) return 'flag'; return hit < 0 && hullHit(r) ? 'hull' : hit; }
+/* 柱か車体に触れたか。wide=選んでいる間は、床のどこでもよい */
+function hullHit(r, wide) { const h = Z.hull(S); if (!h) return false; const b = (x0, y0, z0, x1, y1, z1) => boxHit(r, [x0, y0, z0], [x1, y1, z1]) < 1e9; if (S.shape === 'car') return inCar() ? b(h.left ? h.x : h.bx + h.bw, h.y, 20, h.left ? h.bx : h.x + h.w, h.y + h.d, 220) : b(h.x, h.y, 0, h.x + h.w, h.y + h.d, 246); return (wide && b(h.x, h.y, -1, h.x + h.w, h.y + h.d, 1)) || [[h.x, h.y], [h.x + h.w, h.y], [h.x, h.y + h.d], [h.x + h.w, h.y + h.d]].some(([x, y]) => b(x - 9, y - 9, 0, x + 9, y + 9, 212)); }
+function pickItem(e) { const s = sel; sel = -1; const h = pickAt(e); sel = s; return typeof h === 'number' ? h : -1; }
+cv.addEventListener('pointerdown', e => { if (busy || !cam) return; if (view.lit > 0) { drag = { spin: e.clientX, y: e.clientY, th: view.th, ph: view.ph, sel: -1 }; cv.setPointerCapture(e.pointerId); return; } const h = pickAt(e); if (h !== sel && S.items[sel] && Z.blank(S.items[sel])) { drag = { spin: e.clientX, y: e.clientY, th: view.th, ph: view.ph, sel: -1, item: -1, stuck: 1 }; cv.setPointerCapture(e.pointerId); return; } if (h === 'flag') { drag = { name: 1 }; return; } cv.setPointerCapture(e.pointerId);
+  if (h === 'hull' && sel === 'hull' && Z.slack(S)) { const k = Z.hull(S); drag = { hull: 1, o: at(e, 0), from: [k.x, k.y], b: snap(), px: [e.clientX, e.clientY], was: S.items.map(p => ({ ...p })), item: pickItem(e) }; return; }
+  if (h >= 0) { sel = h; const p = S.items[h], z = Z.baseZ(S, p) + (Z.T[p.t].wall ? 40 : 0); drag = { p, z, o: at(e, z), b: snap(), from: [p.x, p.y], px: [e.clientX, e.clientY], on: Z.T[p.t].table || Z.T[p.t].host ? S.items.filter(q => Z.carries(S, q) === p).map(q => [q, q.x - p.x, q.y - p.y]) : [] }; paint(); }
+  else drag = { spin: e.clientX, y: e.clientY, th: view.th, ph: view.ph, sel, tap: h === 'hull', item: h === 'hull' && sel === 'hull' ? pickItem(e) : -1 }; });
+cv.addEventListener('pointermove', e => { if (!drag) return;
+  if (drag.hull) { if (!drag.moved && Math.hypot(e.clientX - drag.px[0], e.clientY - drag.px[1]) < 5) return; drag.moved = 1; const [x, y] = at(e, 0); S.items.forEach((p, i) => Object.assign(p, { x: drag.was[i].x, y: drag.was[i].y, r: drag.was[i].r })); Z.shift(S, drag.from[0], drag.from[1]); Z.shift(S, drag.from[0] + x - drag.o[0], drag.from[1] + y - drag.o[1]); for (const p of S.items) { const c = pos.get(p), g = goal(p); if (c) { c.x = g.x; c.y = g.y; } } draw(); return; }
+  if (drag.p) { if (!drag.moved && Math.hypot(e.clientX - drag.px[0], e.clientY - drag.px[1]) < 5) return; drag.moved = 1; const [x, y] = at(e, drag.z), p = drag.p; p.x = drag.from[0] + x - drag.o[0]; p.y = drag.from[1] + y - drag.o[1]; Z.fit(S, p); for (const [q, dx, dy] of drag.on) { q.x = p.x + dx; q.y = p.y + dy; Z.fit(S, q); } draw(); }
+  else if (drag.spin != null) { const d = e.clientX - drag.spin, u = e.clientY - drag.y; if (Math.hypot(d, u) > 6) drag.moved = 1; if (Math.abs(d) > 40 && !spun) { spun = true; $('#say').textContent = ''; } if (view.ph < 75) { view.th = Math.max(-62, Math.min(62, drag.th - d * .28)); view.ph = Math.max(view.lit > 0 ? 12 : 24, Math.min(68, drag.ph + u * .16)); draw(); } } });
+const up = () => { if (!drag) return; const d = drag; drag = null; if (d.stuck) { if (!d.moved) stuck(); return; } if (d.name) return naming(); if (d.hull) { if (d.moved) save(d.b); else if (d.item >= 0) { side = was; sel = d.item; } paint(); return; } if (d.p) { save(d.b); paint(); } else if (!d.moved && d.item >= 0) { side = was; sel = d.item; paint(); } else if (!d.moved && d.tap) openHull(); else if (!d.moved && d.sel === 'hull') closeHull(); else if (!d.moved && d.sel >= 0) { sel = -1; paint(); } };
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+document.addEventListener('keydown', e => { const p = S.items[sel], m = { ArrowLeft: [-5, 0], ArrowRight: [5, 0], ArrowUp: [0, -5], ArrowDown: [0, 5] }[e.key]; if (p && m && !document.querySelector('dialog[open]')) { e.preventDefault(); act(() => { p.x += m[0]; p.y += m[1]; Z.fit(S, p); }); } else if (sel === 'hull' && m && !document.querySelector('dialog[open]') && !/SELECT|INPUT/.test(e.target.tagName)) { e.preventDefault(); act(() => { const h = Z.hull(S); if (h && Z.slack(S)) Z.shift(S, h.x + m[0], h.y + m[1]); }); } else if (e.key === 'Escape' && !document.querySelector('dialog[open]')) { if (stuck()) return; making = false; if (p) { sel = -1; paint(); } else if (sel === 'hull') closeHull(); } });
+
+let after = null;
+function naming(f) { after = f || null; $('#nm').value = S.name; $('#cl').innerHTML = Z.CLOTH.map(([n, c], i) => `<label style="background:${c}"><input type="radio" name="cl" value="${i}" aria-label="${n}" ${i === S.color ? 'checked' : ''}></label>`).join(''); $('#ask').returnValue = ''; $('#ask').showModal(); }
+$('#ask').addEventListener('close', () => { const f = after; after = null; if ($('#ask').returnValue !== 'ok') return; act(() => { S.name = Z.cut($('#nm').value, 40); S.color = +($('#cl :checked')?.value || 0); }); if (f && S.name) f(); });
+
+/* 模型から図面へ */
+/* 図面にする前に、決めなければならない事。大きさ、必ず置く物、未記入の種類。1つでも残っていれば、図面にできない */
+const must = () => [...(unset() ? [{ k: 'unset', t: S.shape === 'car' ? !S.sized && !S.faced ? '車の大きさと、運転席の向き' : S.sized ? '運転席の向き' : '車の大きさ' : 'テントの大きさ', fix: 'size' }] : []), ...Z.check(S, COND).filter(x => ['ext', 'need', 'lp', 'blank'].includes(x.k)).map(x => ({ ...x, t: x.k === 'blank' ? x.t.replace('が未記入です', '') : `${Z.T[x.fix].n}を置く所` }))];
+/* 残りを1つずつ片づける。物は図の中に出し、置く所を本人が決めてから次へ進む */
+let making = false;
+function onward() { const w = must()[0]; if (!w) { making = false; tell(); paint(); return S.name ? finish() : naming(finish); } making = true; if (w.fix === 'size') openHull(); else if (w.fix === 'blank') mend('blank'); else { add(w.fix); sel = S.items.length - 1; paint(); } }
+$('#make').onclick = async () => { if (busy) return; const l = must(); if (l.length) { $('#sure').classList.add('todo'); const a = await sure(`図面にする前に、あと${l.length}つ決めます`, l.map(x => `・${x.t}`).join('\n'), '組み立てに戻る', '順に決める'); $('#sure').classList.remove('todo'); if (a !== 'ok') return; } onward(); };
+async function finish() { if (busy) return; busy = true; sel = -1; side = 'in'; paint(); $('#flag').hidden = true; $('#say').textContent = ''; await fly(850, { th: 0, ph: 90 }); busy = false; result(); $('#done').hidden = false; $('#app').inert = true; $('#done').scrollTop = 0; $('#done h1').focus({ preventScroll: true }); }
+const url = () => location.href.split('#')[0] + '#' + (hash.get('c') ? `c=${hash.get('c')}&` : '') + 's=' + Z.encode(S);
+function result() {
+  const w = Z.check(S, COND), y = unset(), car = S.shape === 'car';
+  $('#done').innerHTML = `<button class="back" id="back">お店の組み立てに戻る</button><div class="paper">${Z.sheet(S, { event: COND.name })}</div>
+  <section class="send"><div class="hd"><h1 tabindex="-1">この図を送る</h1><button class="more" id="more">図面の全体を見る</button></div>
+  ${w.length ? `<div class="warn">送る前に見てください<ul>${w.map(x => `<li>${esc(x.t)} <button data-fix="${x.fix}">${fixName(x)}</button></li>`).join('')}</ul></div>` : ''}
+  <div class="own ${y ? 'yet' : ''}"><span>${own()}</span><button class="btn" id="own">${y ? '選ぶ' : '変える'}</button></div>
+  <label class="chk"><input type="checkbox" id="same"><span>当日のお店と、だいたい同じです</span></label>
+  <button class="btn main" id="copy" disabled>リンクをコピーする</button><div id="msg" role="status"></div>
+  <div class="row"><button class="btn grow" id="img" disabled>画像にする</button>${navigator.share ? '<button class="btn grow" id="share" disabled>ほかのアプリで送る</button>' : ''}</div>
+  <p class="small">図はリンクの中に入ります。このページから、店の情報がどこかへ送られることはありません。${COND.limit ? `<br><b>締め切り：${esc(COND.limit)}</b>` : ''}</p></section>`;
+  $('#more').onclick = () => { $('.paper').classList.toggle('full'); $('#more').textContent = $('.paper').classList.contains('full') ? '図面を小さくする' : '図面の全体を見る'; $('#done').scrollTop = 0; };
+  $('#back').onclick = async () => { $('#done').hidden = true; $('#app').inert = false; await fly(550, HOME); paint(); };
+  $('#done').querySelectorAll('[data-fix]').forEach(b => b.onclick = async () => { const f = b.dataset.fix, back = () => { $('#done').hidden = true; $('#app').inert = false; fly(550, HOME).then(paint); }; if (f === 'size') { $('#own').click(); return; } if (f === 'gap' || f === 'over') { const a = await tidy(); if (a === 'ok') act(() => Z.arrange(S)); else { if (a === 'no') { back(); sel = suspect(f); paint(); } return; } } else { back(); making = true; setTimeout(onward, still ? 50 : 700); return; } result(); });
+  const can = () => { for (const i of ['copy', 'img', 'share']) if ($('#' + i)) $('#' + i).disabled = !$('#same').checked || !!must().length; }; $('#same').onchange = () => { can(); $('#msg').textContent = $('#same').checked && unset() ? '先に、上の「選ぶ」から大きさを決めてください。' : ''; };
+  $('#own').onclick = () => { $('#done').hidden = true; $('#app').inert = false; fly(550, HOME).then(openHull); };
+  $('#copy').onclick = async () => { const u = url(); if (parent !== window) try { parent.postMessage({ shuttenLink: u }, location.origin); } catch { } try { await navigator.clipboard.writeText(u); await lights(); } catch { $('#msg').innerHTML = '<label>下の文字を全部コピーして、申込フォームに貼ってください<input class="fld" readonly></label>'; const f = $('#msg input'); f.value = u; f.focus(); f.select(); } };
+  $('#img').onclick = async () => { const b = await png(), u = URL.createObjectURL(b); $('#pic img').src = u; $('#pic a').href = u; $('#pic').showModal(); };
+  if ($('#share')) $('#share').onclick = () => navigator.share({ title: `${S.name}の出店図`, url: url() }).catch(() => { });
+}
+$('#pic button').onclick = () => $('#pic').close(); $('#pic').addEventListener('close', () => URL.revokeObjectURL($('#pic img').src));
+async function png() { const im = new Image(), u = URL.createObjectURL(new Blob([Z.sheet(S, { event: COND.name }).replace('<svg ', '<svg width="1240" height="1754" ')], { type: 'image/svg+xml' })); im.src = u; await im.decode(); const c = document.createElement('canvas'); c.width = 1240; c.height = 1754; c.getContext('2d').drawImage(im, 0, 0, 1240, 1754); URL.revokeObjectURL(u); return new Promise(ok => c.toBlob(ok, 'image/png')); }
+
+if (shared && !Z.decode(shared)) $('#say').textContent = 'リンクが途中で切れています';
+paint(); if (shared && !Z.decode(shared)) $('#say').textContent = 'リンクが途中で切れているため、前の図を開けませんでした';
+/* 図ができたら、屋根がかかり、日が暮れて、店に灯りがともる */
+async function lights() { $('#done').hidden = true; $('#app').inert = false; busy = true; sel = -1; side = 'out'; Object.assign(view, { th: -14, ph: 34, night: 0, roof: 0, lit: .001 }); tell(); paint(); $('#lit h2').focus({ preventScroll: true }); await tween(700, k => { view.roof = 1 - (1 - k) ** 3; }); await tween(1500, k => { k = ease(k); view.night = k; view.th = -14 + 40 * k; view.ph = 34 - 16 * k; }); for (const v of [.7, .1, 1]) { view.lit = v; await tween(still ? 1 : 90, () => { }); } view.lit = 1; busy = false; draw(); }
+$('#again').onclick = async () => { try { await navigator.clipboard.writeText(url()); $('#again').textContent = 'もう一度コピーしました'; } catch { } };
+$('#paper').onclick = () => { Object.assign(view, HOME, { th: 0, ph: 90 }); side = 'in'; $('#again').textContent = 'もう一度コピー'; paint(); $('#app').inert = true; $('#done').hidden = false; result(); };
+/* 開いた瞬間だけ、灯りのともった店の屋根が上がり、朝になって中が見える */
+if (R && !still && !shared) { busy = true; Object.assign(view, { th: 22, ph: 20, night: 1, roof: 1, lit: 0 }); const a = view; side = 'out'; paint(); a.lit = 0; tween(500, () => { a.lit2 = 1; }).then(() => tween(1300, k => { k = ease(k); a.night = 1 - k; a.roof = Math.max(0, 1 - k * 1.3); a.th = 22 + (HOME.th - 22) * k; a.ph = 20 + (HOME.ph - 20) * k; })).then(() => { busy = false; Object.assign(view, HOME); side = 'in'; paint(); }); }
+</script>
+</body>
+</html>
